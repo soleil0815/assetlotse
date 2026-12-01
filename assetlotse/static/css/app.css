@@ -505,6 +505,24 @@ textarea.code-input { font-size: 15px !important; }
 td small.mono { color: var(--muted); }
 .assets-table td.holder { color: var(--ink-2); }
 
+/* ------------------------------------------------------------ Multiple selection in the inventory (2.12.0)
+   The whole first cell is the tick target, with clear space before the name link (a near miss ticks instead of
+   opening the item); the bar stays at the bottom of the window while there is a selection. */
+.assets-table th.pick, .assets-table td.pick { width: 52px; padding: 0; user-select: none; }
+.pick-hit { display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 8px 0 14px;
+  margin-right: 6px; cursor: pointer; }
+.assets-table th.pick .pick-hit { min-height: 36px; }
+.pick-hit input { width: 18px; height: 18px; accent-color: var(--accent); margin: 0; cursor: pointer; }
+.assets-table tr.picked td { background: var(--accent-soft); }
+.assets-table tbody tr.picked:hover td { background: color-mix(in srgb, var(--accent-soft) 80%, var(--paper-2)); }
+.pick-bar { position: sticky; bottom: 12px; z-index: 30; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px;
+  padding: 10px 14px; margin-bottom: 14px; border-color: var(--accent); box-shadow: 0 14px 30px -14px rgba(10, 20, 30, .45); }
+.pick-bar .pick-count { font-weight: 600; }
+.pick-bar .pick-note { font-size: 13px; }
+.pick-bar .grow { flex: 1; }
+.bulk-dialog { width: min(680px, 94vw); }
+@media (max-width: 860px) { .pick-bar .grow { display: none; } }
+
 /* ------------------------------------------------------------ Suggestions while typing */
 .suggest-host { position: relative; }
 .suggest-box {

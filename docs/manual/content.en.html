@@ -92,6 +92,13 @@
 <figure class="half-right"><img src="img/search_suggest.jpg" alt=""><figcaption>The search at the top shows matching items while you type.</figcaption></figure>
 <p>The <b>search field at the top</b> shows matching items with inventory and serial number and whether they are available while you type. A click (or <span class="kbd">↓</span> and <span class="kbd">Enter</span>) opens the device, <span class="kbd">Enter</span> alone or <span class="ui">Show all results</span> the whole list. It searches name, category, manufacturer, model, inventory and serial number. You can also scan an inventory number from the label with the barcode scanner.</p>
 <div class="clear"></div>
+<h3>Several items at once</h3>
+<figure><img src="img/pick_bar.jpg" alt=""><figcaption>Ticked items and the bar at the bottom of the window.</figcaption></figure>
+<p>In list view there is a <b>box</b> in front of each item you manage. The whole cell around the box sets the tick – with space before the name, so you do not open the item by mistake. <span class="kbd">Shift</span>+click on a second box ticks the whole range in between, the box in the header all items on the page. If the filter finds more, <span class="ui">Select all … matching items</span> appears (500 at most).</p>
+<p>A <b>bar</b> at the bottom of the window shows how many items are selected: <span class="ui">Print labels</span> (see <a href="#etiketten">Printing labels</a>), <span class="ui">Edit together</span> and <span class="ui">Clear selection</span>. The ticks stay when you change the page or filter, or open an item and go back – they apply to this browser tab until you clear them.</p>
+<figure class="half-right"><img src="img/bulk_dialog.jpg" alt=""><figcaption>Edit together: only filled-in fields are changed.</figcaption></figure>
+<p><b>Edit together</b> sets name, manufacturer, model, category, group and/or location for all selected items – e.g. when a row of devices was entered as “Laptop” instead of “Desktop” by mistake. Only the fields you fill in change; empty ones stay as they are. Serial and inventory numbers belong to one item each and are changed on its own page. The same rules as in the form apply: only items and groups you manage, only locations from the list, and an item with confidential details only changes its group if you may see these details.</p>
+<div class="clear"></div>
 <h3>The detail page</h3>
 <figure><img src="img/detail_manager.jpg" alt=""><figcaption>Detail page of an issued drive with confidential details and history.</figcaption></figure>
 <p>It shows all details, the current status and the history. At the top you find <span class="ui">Edit</span>, <span class="ui">Label</span>, <span class="ui">Add similar</span> and <span class="ui">Delete</span> (only possible if the item is not issued). Under <span class="ui">Issue to …</span> you issue it; next to it are the confidential details and the history of all loans.</p>
@@ -171,6 +178,7 @@
 <ul>
   <li><b>Single:</b> detail page → <span class="ui">Label</span>.</li>
   <li><b>Many at once:</b> filter the inventory (e.g. category “Laptop”) → <span class="ui">Labels</span>.</li>
+  <li><b>Ticked items:</b> tick them in list view → <span class="ui">Print labels</span> in the bar at the bottom.</li>
   <li>Without an inventory number – or if it contains umlauts – the barcode encodes <code>#&lt;internal number&gt;</code>. The issue desk finds both.</li>
 </ul>
 <div class="clear"></div>

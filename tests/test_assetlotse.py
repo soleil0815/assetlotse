@@ -1015,3 +1015,142 @@ class ReviewRound2Tests(DeskStockSearchTests):
                 mock.patch.object(main_view, "sync_ldap_user", side_effect=sync_with_race):
             r = self.c.post("/theke/ad-konto", data={"username": "race"})
         self.assertEqual(r.status_code, 302)
+
+
+class MultipleSelectionTests(Base):
+    """2.12.0: tick items in the inventory list – print labels for them or change some fields of all at once."""
+
+    def _items(self):
+        a = self.laptop(secret="")
+        b = self.laptop(secret="", name="Zweiter")
+        c = Asset(name="Fremd", category="Laptop", group_id=self.hr.id, inventory_no="HR-1")
+        db.session.add(c)
+        db.session.commit()
+        return a, b, c
+
+    def test_list_has_ticks_only_for_managed_items(self):
+        a, b, c = self._items()
+        self.login("vera")
+        html = self.c.get("/gegenstaende").get_data(as_text=True)
+        self.assertIn(f'data-pick value="{a.id}"', html)
+        self.assertIn(f'data-pick value="{b.id}"', html)
+        self.assertNotIn(f'data-pick value="{c.id}"', html)   # visible, but managed by another group
+        self.assertIn("data-pick-page", html)
+        self.assertIn('id="bulk-dlg"', html)
+        self.assertIn('id="pick-label-dlg"', html)
+        self.assertIn('data-pick-all-url="/gegenstaende/auswahl"', html)
+        self.assertNotIn("Fremd</option>", html)                  # suggestions are not part of the page
+        self.login("mia")
+        html = self.c.get("/gegenstaende").get_data(as_text=True)
+        self.assertNotIn("data-pick", html)
+        self.assertNotIn("bulk-dlg", html)
+
+    def test_parse_pick(self):
+        from assetlotse.views.assets import MAX_PICK, parse_pick
+        self.assertEqual(parse_pick("3, 1,3,x,-2,0,,1e3, 7"), [3, 1, 7])
+        self.assertEqual(parse_pick(None), [])
+        self.assertEqual(len(parse_pick(",".join(map(str, range(1, 2000))))), MAX_PICK)
+
+    def test_select_all_matches_and_suggestions(self):
+        a, b, c = self._items()
+        self.login("vera")
+        r = self.c.get("/gegenstaende/auswahl?kategorie=Laptop")
+        self.assertEqual(r.get_json(), {"ids": sorted([a.id, b.id]), "more": False})   # never another group's item
+        self.assertEqual(r.headers["Cache-Control"], "no-store")
+        data = self.c.get("/gegenstaende/werte").get_json()
+        self.assertEqual(data["name"], ["Laptop Dell", "Zweiter"])
+        self.assertEqual(data["category"], ["Laptop"])
+        self.login("mia")
+        self.assertEqual(self.c.get("/gegenstaende/auswahl").status_code, 403)
+        self.assertEqual(self.c.get("/gegenstaende/werte").status_code, 403)
+
+    def test_labels_for_ticked_items(self):
+        a, b, c = self._items()
+        self.login("vera")
+        r = self.c.get(f"/gegenstaende/etiketten?auswahl={b.id},{c.id},abc&anzahl=2")
+        html = r.get_data(as_text=True)
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(html.count('<div class="label"><svg'), 2)    # only b (c: another group), twice
+        self.assertNotIn("Fremd", html)
+        self.assertIn(f'href="/gegenstaende/etiketten.pdf?auswahl={b.id},{c.id}&amp;anzahl=2"', html)
+        pdf = self.c.get(f"/gegenstaende/etiketten.pdf?auswahl={b.id},{c.id}&anzahl=2").data
+        self.assertIn(b"/Type /Pages /Count 2", pdf)
+        r = self.c.get(f"/gegenstaende/etiketten?auswahl={c.id}", follow_redirects=True)
+        self.assertIn("Keine Gegenstände für Etiketten", r.get_data(as_text=True))
+        r = self.c.get("/gegenstaende/etiketten?auswahl=", follow_redirects=True)
+        self.assertIn("Keine Gegenstände für Etiketten", r.get_data(as_text=True))
+
+    def test_edit_together(self):
+        a, b, c = self._items()
+        a.manufacturer, a.serial_number = "Dell", "SN-A"
+        db.session.commit()
+        self.login("vera")
+        r = self.c.post("/gegenstaende/sammelbearbeitung?kategorie=Laptop",
+                        data={"ids": f"{a.id},{b.id},{c.id}", "name": " Desktop ", "category": "Desktop",
+                              "manufacturer": "", "model": "OptiPlex", "group_id": "allgemein", "location": ""})
+        self.assertEqual(r.status_code, 302)
+        self.assertTrue(r.headers["Location"].endswith("/gegenstaende?kategorie=Laptop"))
+        for x in (a, b):
+            db.session.refresh(x)
+            self.assertEqual((x.name, x.category, x.model, x.group_id), ("Desktop", "Desktop", "OptiPlex", None))
+        self.assertEqual(a.manufacturer, "Dell")                  # empty field: unchanged
+        self.assertEqual(a.serial_number, "SN-A")
+        db.session.refresh(c)
+        self.assertEqual((c.name, c.group_id), ("Fremd", self.hr.id))   # another group's item stays untouched
+        html = self.c.get("/gegenstaende").get_data(as_text=True)
+        self.assertIn("2 Gegenstände geändert", html)
+        self.assertIn("1 ausgewählter Gegenstand wurde übersprungen", html)
+
+    def test_edit_together_rules(self):
+        a, b, c = self._items()
+        self.login("vera")
+        url = "/gegenstaende/sammelbearbeitung"
+        # a group this person does not manage
+        self.assertEqual(self.c.post(url, data={"ids": str(a.id), "group_id": str(self.hr.id)}).status_code, 403)
+        self.assertEqual(self.c.post(url, data={"ids": str(a.id), "group_id": "x"}).status_code, 403)
+        db.session.refresh(a)
+        self.assertEqual(a.group_id, self.it.id)
+        # nothing filled in / nothing ticked
+        r = self.c.post(url, data={"ids": str(a.id)}, follow_redirects=True)
+        self.assertIn("Nichts zu ändern", r.get_data(as_text=True))
+        r = self.c.post(url, data={"ids": "", "name": "X"}, follow_redirects=True)
+        self.assertIn("Keine Gegenstände ausgewählt", r.get_data(as_text=True))
+        # the same values again: nothing changed
+        r = self.c.post(url, data={"ids": str(a.id), "name": a.name}, follow_redirects=True)
+        self.assertIn("hatten diese Werte bereits", r.get_data(as_text=True))
+        # location list: only listed locations
+        from assetlotse.models import Location
+        db.session.add(Location(name="Regal 1"))
+        db.session.commit()
+        r = self.c.post(url, data={"ids": str(a.id), "location": "Keller"}, follow_redirects=True)
+        self.assertIn("Standort „Keller“", r.get_data(as_text=True))
+        self.c.post(url, data={"ids": str(a.id), "location": "regal 1"})
+        db.session.refresh(a)
+        self.assertEqual(a.location, "Regal 1")
+        # readers may not
+        self.login("mia")
+        self.assertEqual(self.c.post(url, data={"ids": str(a.id), "name": "X"}).status_code, 403)
+
+    def test_edit_together_keeps_the_group_of_items_with_hidden_secrets(self):
+        """As in the single form: a manager without access to the keys must not move such an item into a group
+        whose keys they may see."""
+        general = self.laptop(group_id=None)                     # key, group "General": admins only
+        plain = self.laptop(secret="", group_id=None)
+        self.login("vera")
+        self.c.post("/gegenstaende/sammelbearbeitung",
+                    data={"ids": f"{general.id},{plain.id}", "group_id": str(self.it.id), "category": "Neu"})
+        db.session.refresh(general)
+        db.session.refresh(plain)
+        self.assertEqual((general.group_id, general.category), (None, "Neu"))
+        self.assertEqual(plain.group_id, self.it.id)
+        html = self.c.get("/gegenstaende").get_data(as_text=True)
+        self.assertIn("1 Gegenstand behält seine Gruppe", html)
+
+    def test_csrf_protects_edit_together(self):
+        a, b, c = self._items()
+        self.login("vera")
+        self.app.config["WTF_CSRF_ENABLED"] = True
+        self.assertEqual(self.c.post("/gegenstaende/sammelbearbeitung",
+                                     data={"ids": str(a.id), "name": "X"}).status_code, 400)
+        db.session.refresh(a)
+        self.assertEqual(a.name, "Laptop Dell")

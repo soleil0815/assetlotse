@@ -2,6 +2,8 @@
 {% from "_macros.html" import icon, thumb, avail_badge, group_badge, pagination %}
 {% block title %}{{ _("Inventory") }}{% endblock %}
 {% block content %}
+{% set filters = {"q": q, "kategorie": category, "gruppe": group, "standort": location, "status": status} %}
+{% set pick_filters = {} %}{% for k, v in filters.items() if v %}{% if pick_filters.update({k: v}) %}{% endif %}{% endfor %}
 <div class="page-head">
   <div><div class="eyebrow">{{ _("Inventory") }}</div>
     <h1>{% if q %}{{ _("Search for “{q}”", q=q) }}{% elif category %}{{ category }}{% else %}{{ _("All items") }}{% endif %}</h1>
@@ -9,13 +11,16 @@
   {% if current_user.is_manager %}
   <div class="actions">
     <button type="button" class="btn" data-dialog-open="label-dlg"
-       title="{{ _('Labels (62 × 29 mm) for the items of this selection') }}">{{ icon("tag") }} {{ _("Labels") }}</button>
+       title="{{ _('Labels (62 × 29 mm) for all items that match the filters') }}">{{ icon("tag") }} {{ _("Labels") }}</button>
     <a class="btn" href="{{ url_for('assets.export_csv') }}">{{ icon("download") }} CSV</a>
     <a class="btn primary" href="{{ url_for('assets.create', kategorie=category or None) }}">{{ icon("plus") }} {{ _("Add item") }}</a>
   </div>
   {% set dlg_id = "label-dlg" %}{% set single = false %}{% set action = url_for('assets.labels_print') %}
   {% set hidden = {"q": q, "kategorie": category, "gruppe": group, "standort": location, "status": status} %}
   {% include "assets/_label_dialog.html" %}
+  {% set dlg_id = "pick-label-dlg" %}{% set picked = true %}{% set hidden = {} %}
+  {% include "assets/_label_dialog.html" %}
+  {% include "assets/_bulk_dialog.html" %}
   {% endif %}
 </div>
 
@@ -68,10 +73,11 @@
   </div>
   <div class="card table-wrap view-list">
     <table class="assets-table">
-      <thead><tr><th>{{ _p("label", "Name") }}</th><th>{{ _("Inventory number") }}</th><th>{{ _("Category") }}</th><th>{{ _("Location") }}</th><th>{{ _("Group") }}</th><th>{{ _("Status") }}</th>{% if current_user.is_manager %}<th>{{ _("Issued to") }}</th>{% endif %}</tr></thead>
+      <thead><tr>{% if current_user.is_manager %}<th class="pick"><label class="pick-hit" title="{{ _("Select all items on this page") }}"><input type="checkbox" data-pick-page aria-label="{{ _("Select all items on this page") }}"></label></th>{% endif %}<th>{{ _p("label", "Name") }}</th><th>{{ _("Inventory number") }}</th><th>{{ _("Category") }}</th><th>{{ _("Location") }}</th><th>{{ _("Group") }}</th><th>{{ _("Status") }}</th>{% if current_user.is_manager %}<th>{{ _("Issued to") }}</th>{% endif %}</tr></thead>
       <tbody>
       {% for asset in assets %}
         <tr>
+          {% if current_user.is_manager %}<td class="pick">{% if current_user.can_manage(asset) %}<label class="pick-hit"><input type="checkbox" data-pick value="{{ asset.id }}" aria-label="{{ _("Select “{name}”", name=asset.name) }}"></label>{% endif %}</td>{% endif %}
           <td><a class="cell-asset u-c-inherit" href="{{ url_for('assets.detail', asset_id=asset.id) }}">
             <span class="mini-thumb">{{ thumb(asset) }}</span>
             <span><b>{{ asset.name }}</b><small>{{ asset.maker_model }}{% if asset.serial_number %}{{ " · " if asset.maker_model }}{{ _("S/N") }} {{ asset.serial_number }}{% endif %}</small></span></a></td>
@@ -95,6 +101,20 @@
 <div class="card empty">{{ icon("search") }}
   <div>{{ _("No items found.") }}</div>
   {% if current_user.is_manager %}<a href="{{ url_for('assets.create') }}">{{ _("Add a new item →") }}</a>{% endif %}
+</div>
+{% endif %}
+{% if current_user.is_manager %}
+{# Multiple selection (2.12.0): app.js keeps the ticks per tab (also across pages, filters and detail pages) #}
+<div class="pick-bar card hide" data-pick-bar data-pick-user="{{ current_user.id }}" data-pick-max="{{ bulk.max }}"
+     data-pick-matches="{{ label_items }}" data-pick-all-url="{{ url_for('assets.pick_all', **pick_filters) }}"
+     role="region" aria-label="{{ _("Selected items") }}">
+  <span class="pick-count" aria-live="polite" data-pick-summary></span>
+  {% if label_items <= bulk.max %}<button type="button" class="btn sm ghost hide" data-pick-all>{{ _n("Select the {n} matching item", "Select all {n} matching items", label_items) }}</button>{% endif %}
+  <span class="pick-note muted" data-pick-note aria-live="polite"></span>
+  <span class="grow"></span>
+  <button type="button" class="btn sm" data-dialog-open="pick-label-dlg">{{ icon("tag") }} {{ _("Print labels") }}</button>
+  <button type="button" class="btn sm" data-dialog-open="bulk-dlg">{{ icon("edit") }} {{ _("Edit together") }}</button>
+  <button type="button" class="btn sm" data-pick-clear>{{ icon("x") }} {{ _("Clear selection") }}</button>
 </div>
 {% endif %}
 {% endblock %}
