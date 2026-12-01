@@ -179,9 +179,9 @@
 <ul>
   <li><span class="ui">Footer</span> – prefilled from the settings (administrators set it for everyone under <i>Settings → Inventory &amp; issuing → Labels</i>); changed here, it applies to this print only.</li>
   <li><b>Number</b> – up to 50 identical labels for a single item, up to 10 per item for a selection. The dialog shows how many items the selection has and how many labels that makes; more than <b>500 labels</b> per print run are not possible – then narrow the selection with the filters.</li>
-  <li><span class="ui">Create PDF</span> opens the PDF in a new tab.</li>
+  <li><span class="ui">Print</span> opens a print page in a new tab, and the browser’s print dialog appears by itself.</li>
 </ul>
-<p><b>Printing:</b> in the browser’s print dialog choose the label size 62 × 29 mm and <b>“Actual size” or 100 %</b> – not “Fit to page”. For continuous tape, set the length to 29 mm in the Brother driver. For heavily used devices, plastic labels (e.g. Brother DK-22113) last much longer than paper.</p>
+<p><b>Printing:</b> the first time, choose the label printer – the browser remembers it. The print page starts in <b>portrait</b>, which is what the Brother QL driver expects for 62 × 29 mm; just leave the layout and the scale (100 %, “Default”) as they are. In the printer driver, set the 62 × 29 mm label as the default paper; for continuous tape a length of 29 mm. <span class="ui">Download as PDF</span> on the print page gives the same labels as a PDF. Printing without any dialog is not possible from a web page – the browser does not let a website pick a printer on its own. For heavily used devices, plastic labels (e.g. Brother DK-22113) last much longer than paper.</p>
 <div class="clear"></div>
 
 <h2 id="ausleihen">All loans, reminders and export</h2>
@@ -403,7 +403,7 @@ docker compose start assetlotse</pre>
   <dt>The barcode scanner types wrong characters or sends no Enter.</dt>
   <dd>Set the scanner to your keyboard layout and “Enter/CR suffix” according to its manual.</dd>
   <dt>The label prints too small or distorted.</dt>
-  <dd>In the print dialog choose “Actual size” or 100 %, not “Fit to page”; set the label size to 62 × 29 mm.</dd>
+  <dd>The print dialog must show “Portrait” and a scale of 100 % (“Default”) – the print page sets it up that way. Printing the PDF instead, switch to portrait yourself: for a PDF the browser picks landscape and shrinks the label.</dd>
   <dt>“Inventory number is already in use”.</dt>
   <dd>Every number exists only once. The note below the field links the item with this number and suggests the next free one.</dd>
   <dt>AssetLotse does not start after an update.</dt>

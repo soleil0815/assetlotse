@@ -2,6 +2,20 @@
   "_info": "Neuigkeiten in der App (Seite /neuigkeiten). Pro Version kurze Einträge für die Menschen, die AssetLotse benutzen – nicht das technische CHANGELOG. kind: feature | security | fix. audience: all | manager | admin (wer es sieht; Admins sehen alles). Neueste zuerst.",
   "entries": [
     {
+      "version": "2.11.0",
+      "date": "2026-12-01",
+      "kind": "feature",
+      "audience": "manager",
+      "de": {
+        "title": "Etiketten kommen richtig aus dem Drucker",
+        "text": "„Drucken“ im Etikettendialog öffnet jetzt eine Druckseite, und der Druckdialog erscheint von selbst. Sie beginnt im Hochformat – so erwartet es der Brother-QL-Treiber –, das Etikett kommt also ohne Umstellen in voller Größe heraus. Den Etikettendrucker wählen Sie einmal, der Browser merkt ihn sich. Das PDF gibt es dort weiterhin zum Herunterladen."
+      },
+      "en": {
+        "title": "Labels come out of the printer right",
+        "text": "“Print” in the label dialog now opens a print page, and the print dialog appears by itself. It starts in portrait – what the Brother QL driver expects – so the label comes out full size without adjusting anything. Choose the label printer once; the browser remembers it. The PDF is still available there as a download."
+      }
+    },
+    {
       "version": "2.10.2",
       "date": "2026-11-28",
       "kind": "feature",

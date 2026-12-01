@@ -1,6 +1,6 @@
 # AssetLotse
 
-**Version 2.10.2** – see [CHANGELOG.md](CHANGELOG.md) for changes. · [Deutsche Version](README.de.md) · Developed by [helfi.space](https://helfi.space)
+**Version 2.11.0** – see [CHANGELOG.md](CHANGELOG.md) for changes. · [Deutsche Version](README.de.md) · Developed by [helfi.space](https://helfi.space)
 
 Web-based issuing and returning of equipment in institutes and offices: laptops, USB sticks, external drives, headsets, projectors, keys, work phones, cables … – everything that is handed out and comes back (no consumables). The goal: as simple as possible. Sign-in with local accounts or via Active Directory (Windows Server or Samba).
 
@@ -251,13 +251,18 @@ text below it and, in small print at the bottom right, a **footer** such as “C
 - **Footer:** set it once for everyone under *Settings → Inventory & issuing → Labels* (80 characters at most, empty =
   none). It prefills the print dialog; a change there applies to that print only. If nothing is set, the name of your
   organisation is printed as before.
-- **Single label:** item page → **Label** – choose footer and number (up to 50 identical ones) → **Create PDF**.
-- **Many at once:** filter the **Inventory** (e.g. category “Laptop”) → **Labels** – one PDF with one page per item,
-  optionally up to 10 per item (500 labels at most).
+- **Single label:** item page → **Label** – choose footer and number (up to 50 identical ones) → **Print**.
+- **Many at once:** filter the **Inventory** (e.g. category “Laptop”) → **Labels** – one label per item, optionally
+  up to 10 per item (500 labels at most).
+- **Print** opens a print page in a new tab, and the browser’s print dialog opens by itself. Choose the label printer
+  once – the browser remembers it. The page prints one label per sheet and starts in portrait, which is what the
+  Brother QL driver expects for 62 × 29 mm, so nothing has to be changed. **Download as PDF** on that page gives the
+  same labels as a PDF (for other printers or to keep).
 - Without an inventory number – or if it contains non-ASCII characters such as umlauts – the barcode contains
   `#<internal number>`. The issue desk finds both.
-- **Printing:** choose the 62 × 29 mm label size in the print dialog and set **“Actual size” / 100 %** (not “fit to
-  page”). For continuous tape set a length of 29 mm in the Brother driver.
+- **Printer driver:** set the 62 × 29 mm label (DK-11209) as the default paper of the label printer; for continuous
+  tape a length of 29 mm. Leave the scale in the print dialog at 100 % (“Default”). A direct print without the
+  dialog is not possible from a web page – the browser does not let a website pick a printer on its own.
 - For laptops and other heavily used devices, **plastic labels** (e.g. Brother DK-22113 film or Zebra polyester)
   last much longer than paper.
 
