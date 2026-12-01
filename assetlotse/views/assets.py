@@ -828,9 +828,14 @@ def _labels_response(items: list, filename: str):
 def _labels_page(items: list, title: str, pdf_endpoint: str, **pdf_args):
     from ..labels import label_for, svg
     footer = _label_footer()
+    # the same labels as PDF: only known arguments – never request.args as such, url_for would also take
+    # "_external", "_scheme" … from it (?_scheme=javascript&_external=1 would make the link a script)
+    for key in ("fusszeile", "anzahl"):
+        if key in request.args:
+            pdf_args[key] = request.args.get(key, "")
     resp = make_response(render_template(
         "assets/labels_print.html", title=title, svgs=[svg(label_for(a, footer)) for a in items],
-        pdf_url=url_for(pdf_endpoint, **pdf_args, **request.args.to_dict())))
+        pdf_url=url_for(pdf_endpoint, **pdf_args)))
     resp.headers["Cache-Control"] = "private, no-store"
     return resp
 
@@ -893,7 +898,7 @@ def labels_print():
     items, back = _selection_label_items()
     if items is None:
         return back
-    return _labels_page(items, _("Labels"), "assets.labels")
+    return _labels_page(items, _("Labels"), "assets.labels", **{k: v for k, v in _filter_args().items() if v})
 
 
 @bp.route("/gegenstaende/etiketten.pdf")

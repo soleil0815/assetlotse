@@ -494,7 +494,8 @@ class LabelTests(Base):
         self.assertIn("IT · 123", html)
         self.assertIn('width="62mm" height="29mm"', html)
         self.assertIn("data-autoprint", html)
-        self.assertIn('href="/gegenstaende/etiketten.pdf?kategorie=Laptop&amp;anzahl=2&amp;fusszeile=IT', html)
+        self.assertIn('href="/gegenstaende/etiketten.pdf?kategorie=Laptop&amp;fusszeile=IT+%C2%B7+123&amp;anzahl=2"', html)
+        self.assertIn('<html lang="de">', html)
         self.assertNotIn("style=", html)                                        # CSP: no inline styles
         css = (Path(__file__).resolve().parent.parent / "assetlotse/static/css/labels.css").read_text()
         self.assertNotIn("size:", css.split("@page", 1)[1].split("}", 1)[0])    # no orientation: it would turn the page
@@ -504,6 +505,11 @@ class LabelTests(Base):
         self.assertIn(f'href="/gegenstaende/{a.id}/etikett.pdf?anzahl=3"', html)
         r = self.c.get("/gegenstaende/etiketten?kategorie=Gibtsnicht", follow_redirects=True)
         self.assertIn("Keine Gegenstände für Etiketten", r.get_data(as_text=True))
+        # url_for options from the address never get into the PDF link
+        html = self.c.get(f"/gegenstaende/{a.id}/etikett?_external=1&_scheme=javascript&_anchor=x&x=1").get_data(
+            as_text=True)
+        self.assertIn(f'href="/gegenstaende/{a.id}/etikett.pdf"', html)
+        self.assertNotIn("javascript", html)
         self.login("mia")
         self.assertEqual(self.c.get(f"/gegenstaende/{a.id}/etikett").status_code, 403)
         self.assertEqual(self.c.get("/gegenstaende/etiketten").status_code, 403)
