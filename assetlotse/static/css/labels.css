@@ -1,0 +1,29 @@
+/* Print page for labels (templates/assets/labels_print.html): one 62 × 29 mm label per printed page. */
+/* No page size or orientation here: the browser takes the paper of the printer driver as it is. Brother QL
+   drivers call the 62 × 29 mm label "portrait" – the default for a web page – so it comes out right without changing
+   anything. (A PDF page of 62 × 29 mm makes the browser pick landscape; "size: portrait" would turn the page.) */
+@page { margin: 0; }
+html, body { margin: 0; padding: 0; background: #fff; color: #000; }
+body { font-family: Helvetica, Arial, "Liberation Sans", sans-serif; }
+.label-svg { display: block; font-family: Helvetica, Arial, "Liberation Sans", sans-serif; fill: #000; }
+.label { width: 62mm; height: 29mm; overflow: hidden; }
+
+@media screen {
+  html, body { background: #eef0f2; }
+  body { padding: 24px; font-size: 15px; line-height: 1.45; }
+  header { max-width: 640px; margin-bottom: 20px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .actions { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+  .actions button { font: inherit; padding: 8px 18px; border-radius: 8px; border: 0; cursor: pointer;
+                    background: #1f4f7a; color: #fff; }
+  .actions a { color: #1f4f7a; }
+  .hint { color: #4b5560; font-size: 13px; }
+  main { display: flex; flex-wrap: wrap; gap: 12px; }
+  .label { background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .18); border-radius: 2mm; }
+}
+
+@media print {
+  .screen-only { display: none !important; }
+  .label { break-after: page; }
+  .label:last-child { break-after: auto; }
+}

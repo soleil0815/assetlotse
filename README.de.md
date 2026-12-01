@@ -1,6 +1,6 @@
 # AssetLotse
 
-**Version 2.10.2** – Änderungen siehe [CHANGELOG.md](CHANGELOG.md) (englisch). · [English version](README.md) · Entwickelt von [helfi.space](https://helfi.space)
+**Version 2.11.0** – Änderungen siehe [CHANGELOG.md](CHANGELOG.md) (englisch). · [English version](README.md) · Entwickelt von [helfi.space](https://helfi.space)
 
 Webbasierte Ausgabe und Rücknahme von Arbeitsmitteln in Institut und Büro: Laptops, USB-Sticks, externe Festplatten, Headsets, Beamer, Schlüssel, Diensthandys, Kabel … – alles, was ausgegeben und wieder zurückgegeben wird (kein Verbrauchsmaterial). Ziel: so einfach wie möglich. Anmeldung lokal oder über Active Directory (Windows Server oder Samba).
 
@@ -251,13 +251,18 @@ die Nummer im Klartext; klein unten rechts eine **Fußzeile**, z. B. „Firma Gm
 - **Fußzeile:** einmal für alle unter *Einstellungen → Bestand & Ausgabe → Etiketten* festlegen (höchstens 80 Zeichen,
   leer = keine). Der Druckdialog ist damit vorausgefüllt; eine Änderung dort gilt nur für diesen Druck. Ist nichts
   eingestellt, steht wie bisher der Name der Einrichtung dort.
-- **Einzeln:** Detailseite → **Etikett** – Fußzeile und Anzahl (bis 50 gleiche) wählen → **PDF erstellen**.
-- **Viele auf einmal:** Im **Bestand** filtern (z. B. Kategorie „Laptop“) → **Etiketten** – ein PDF mit einer Seite je
-  Gegenstand, auf Wunsch bis zu 10 je Gegenstand (höchstens 500 Etiketten).
+- **Einzeln:** Detailseite → **Etikett** – Fußzeile und Anzahl (bis 50 gleiche) wählen → **Drucken**.
+- **Viele auf einmal:** Im **Bestand** filtern (z. B. Kategorie „Laptop“) → **Etiketten** – ein Etikett je Gegenstand,
+  auf Wunsch bis zu 10 je Gegenstand (höchstens 500 Etiketten).
+- **Drucken** öffnet in einem neuen Tab eine Druckseite, der Druckdialog des Browsers erscheint von selbst. Den
+  Etikettendrucker einmal wählen – der Browser merkt ihn sich. Die Seite druckt ein Etikett je Blatt und beginnt im
+  Hochformat; so erwartet es der Brother-QL-Treiber für 62 × 29 mm, umgestellt werden muss nichts. **Als PDF
+  herunterladen** liefert dort dieselben Etiketten als PDF (für andere Drucker oder zum Aufbewahren).
 - Ohne Inventarnummer – oder wenn sie Umlaute enthält – codiert der Barcode `#<interne Nummer>`. Die Ausgabetheke
   findet beides.
-- **Drucken:** Im Druckdialog die Etikettengröße 62 × 29 mm wählen und **„Tatsächliche Größe“ / 100 %** einstellen
-  (nicht „an Seite anpassen“). Bei Endlosband im Brother-Treiber die Länge 29 mm einstellen.
+- **Druckertreiber:** Das Etikett 62 × 29 mm (DK-11209) als Standard-Papier des Etikettendruckers einstellen, bei
+  Endlosband die Länge 29 mm. Die Skalierung im Druckdialog bei 100 % („Standard“) lassen. Ein Druck ganz ohne Dialog
+  ist aus einer Webseite nicht möglich – der Browser lässt eine Website keinen Drucker selbst wählen.
 - Für Laptops und andere viel genutzte Geräte halten **Kunststoff-Etiketten** (z. B. Brother DK-22113 Film oder
   Zebra-Polyester) deutlich länger als Papier.
 

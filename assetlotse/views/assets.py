@@ -804,7 +804,9 @@ def export_csv():
                         "assetlotse-inventory.csv" if get_locale() == "en" else "assetlotse-bestand.csv")})
 
 
-# ---------------------------------------------------------------- Labels (PDF, 62 × 29 mm)
+# ---------------------------------------------------------------- Labels (62 × 29 mm): print page and PDF
+# 2.11.0: the label dialog opens a print page (one label per printed page, portrait by default – see
+# templates/assets/labels_print.html); the PDF stays available as a download.
 
 def _label_footer() -> str:
     """Footer from the print dialog (?fusszeile=, also empty) – otherwise the one from the settings."""
@@ -823,35 +825,61 @@ def _labels_response(items: list, filename: str):
         "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff"})
 
 
-@bp.route("/gegenstaende/<int:asset_id>/etikett.pdf")
-@manager_required
-def label(asset_id):
-    """Label for one item; ?anzahl=n prints several identical ones (e.g. for accessories)."""
+def _labels_page(items: list, title: str, pdf_endpoint: str, **pdf_args):
+    from ..labels import label_for, svg
+    footer = _label_footer()
+    # the same labels as PDF: only known arguments – never request.args as such, url_for would also take
+    # "_external", "_scheme" … from it (?_scheme=javascript&_external=1 would make the link a script)
+    for key in ("fusszeile", "anzahl"):
+        if key in request.args:
+            pdf_args[key] = request.args.get(key, "")
+    resp = make_response(render_template(
+        "assets/labels_print.html", title=title, svgs=[svg(label_for(a, footer)) for a in items],
+        pdf_url=url_for(pdf_endpoint, **pdf_args)))
+    resp.headers["Cache-Control"] = "private, no-store"
+    return resp
+
+
+def _single_label_items(asset_id: int):
+    """One item, ?anzahl=n identical labels (e.g. for accessories)."""
     asset = _get_asset_or_404(asset_id)
     if not current_user.can_manage(asset):
         abort(403)
     from ..labels import MAX_COPIES_ONE
     n = min(MAX_COPIES_ONE, max(1, request.args.get("anzahl", 1, type=int) or 1))
+    return asset, [asset] * n
+
+
+@bp.route("/gegenstaende/<int:asset_id>/etikett")
+@manager_required
+def label_print(asset_id):
+    asset, items = _single_label_items(asset_id)
+    return _labels_page(items, _("Label: {name}", name=asset.name), "assets.label", asset_id=asset.id)
+
+
+@bp.route("/gegenstaende/<int:asset_id>/etikett.pdf")
+@manager_required
+def label(asset_id):
+    asset, items = _single_label_items(asset_id)
     name = "label" if get_locale() == "en" else "etikett"
-    return _labels_response([asset] * n, f"{name}-{asset.id}.pdf")
+    return _labels_response(items, f"{name}-{asset.id}.pdf")
 
 
 def _label_items(f: dict) -> int:
-    """How many items of the selection get a label – the same query as labels() below."""
+    """How many items of the selection get a label – the same query as _selection_label_items()."""
     return _apply_filters(manageable_assets_query(current_user), f).order_by(None).count()
 
 
-@bp.route("/gegenstaende/etiketten.pdf")
-@manager_required
-def labels():
-    """Labels for all items in the current inventory selection (same filters as the list)."""
+def _selection_label_items():
+    """Labels for all items in the current inventory selection (same filters as the list) – or a redirect back."""
     from ..labels import MAX_COPIES, MAX_LABELS
+    back = redirect(url_for("assets.index", **{k: v for k, v in _filter_args().items() if v}))
     copies = min(MAX_COPIES, max(1, request.args.get("anzahl", 1, type=int) or 1))
     query = _apply_filters(manageable_assets_query(current_user), _filter_args())
     items = query.order_by(Asset.inventory_no, Asset.name, Asset.id).limit(MAX_LABELS + 1).all()
     if not items:
         flash(_("No items found for labels."), "info")
-        return redirect(url_for("assets.index", **{k: v for k, v in _filter_args().items() if v}))
+        return None, back
     items = [a for a in items for _copy in range(copies)]
     if len(items) > MAX_LABELS:
         if copies > 1:
@@ -860,5 +888,23 @@ def labels():
         else:
             flash(_("Too many items for one print run (at most {n}). Please narrow the selection.",
                     n=MAX_LABELS), "error")
-        return redirect(url_for("assets.index", **{k: v for k, v in _filter_args().items() if v}))
+        return None, back
+    return items, None
+
+
+@bp.route("/gegenstaende/etiketten")
+@manager_required
+def labels_print():
+    items, back = _selection_label_items()
+    if items is None:
+        return back
+    return _labels_page(items, _("Labels"), "assets.labels", **{k: v for k, v in _filter_args().items() if v})
+
+
+@bp.route("/gegenstaende/etiketten.pdf")
+@manager_required
+def labels():
+    items, back = _selection_label_items()
+    if items is None:
+        return back
     return _labels_response(items, "labels.pdf" if get_locale() == "en" else "etiketten.pdf")

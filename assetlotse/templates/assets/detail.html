@@ -10,7 +10,7 @@
 {% endif %}
 
 {% if manage %}
-{% set dlg_id = "label-dlg" %}{% set single = true %}{% set action = url_for('assets.label', asset_id=asset.id) %}{% set hidden = {} %}
+{% set dlg_id = "label-dlg" %}{% set single = true %}{% set action = url_for('assets.label_print', asset_id=asset.id) %}{% set hidden = {} %}
 {% include "assets/_label_dialog.html" %}
 {% endif %}
 <div class="asset-hero">

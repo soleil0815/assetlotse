@@ -179,9 +179,9 @@
 <ul>
   <li><span class="ui">Fußzeile</span> – vorausgefüllt aus den Einstellungen (Administratoren legen sie unter <i>Einstellungen → Bestand &amp; Ausgabe → Etiketten</i> für alle fest); hier geändert, gilt sie nur für diesen Druck.</li>
   <li><b>Anzahl</b> – einzeln bis 50 gleiche Etiketten, bei einer Auswahl bis 10 je Gegenstand. Der Dialog zeigt, wie viele Gegenstände die Auswahl hat und wie viele Etiketten es insgesamt werden; mehr als <b>500 Etiketten</b> pro Druck gehen nicht – dann die Auswahl mit den Filtern eingrenzen.</li>
-  <li><span class="ui">PDF erstellen</span> öffnet das PDF in einem neuen Tab.</li>
+  <li><span class="ui">Drucken</span> öffnet in einem neuen Tab eine Druckseite, und der Druckdialog des Browsers erscheint von selbst.</li>
 </ul>
-<p><b>Drucken:</b> Im Druckdialog des Browsers die Etikettengröße 62 × 29 mm wählen und <b>„Tatsächliche Größe“ bzw. 100 %</b> einstellen – nicht „An Seite anpassen“. Bei Endlosband im Brother-Treiber die Länge 29 mm einstellen. Für viel genutzte Geräte halten Kunststoff-Etiketten (z. B. Brother DK-22113) deutlich länger als Papier.</p>
+<p><b>Drucken:</b> Beim ersten Mal den Etikettendrucker wählen – der Browser merkt ihn sich. Die Druckseite beginnt im <b>Hochformat</b>, so erwartet es der Brother-QL-Treiber für 62 × 29 mm; Layout und Skalierung (100 %, „Standard“) einfach so lassen. Im Druckertreiber das Etikett 62 × 29 mm als Standard-Papier einstellen, bei Endlosband die Länge 29 mm. <span class="ui">Als PDF herunterladen</span> auf der Druckseite liefert dieselben Etiketten als PDF. Ganz ohne Druckdialog geht es aus einer Webseite nicht – der Browser lässt eine Website keinen Drucker selbst wählen. Für viel genutzte Geräte halten Kunststoff-Etiketten (z. B. Brother DK-22113) deutlich länger als Papier.</p>
 <div class="clear"></div>
 
 <h2 id="ausleihen">Alle Ausleihen, Erinnerungen und Export</h2>
@@ -403,7 +403,7 @@ docker compose start assetlotse</pre>
   <dt>Der Barcodescanner tippt falsche Zeichen oder sendet kein Enter.</dt>
   <dd>Den Scanner laut seiner Anleitung auf das deutsche Tastaturlayout und „Enter/CR als Suffix“ stellen.</dd>
   <dt>Das Etikett wird zu klein oder verzerrt gedruckt.</dt>
-  <dd>Im Druckdialog „Tatsächliche Größe“ bzw. 100 % wählen, nicht „An Seite anpassen“; Etikettengröße 62 × 29 mm einstellen.</dd>
+  <dd>Im Druckdialog muss „Hochformat“ gewählt sein und die Skalierung 100 % („Standard“) – so beginnt die Druckseite. Wer stattdessen das PDF druckt, muss selbst auf Hochformat umstellen: Beim PDF wählt der Browser Querformat und verkleinert das Etikett.</dd>
   <dt>„Inventarnummer ist bereits vergeben“.</dt>
   <dd>Jede Nummer gibt es nur einmal. Der Hinweis unter dem Feld verlinkt den Gegenstand mit dieser Nummer und schlägt die nächste freie vor.</dd>
   <dt>Nach einem Update startet AssetLotse nicht.</dt>

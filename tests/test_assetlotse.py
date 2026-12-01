@@ -1,4 +1,5 @@
 """AssetLotse-specific: confidential details, open-ended issue, templates, categories, number search."""
+from pathlib import Path
 import os
 import sys
 import tempfile
@@ -472,6 +473,64 @@ class LabelTests(Base):
         self.assertEqual(self.c.get("/gegenstaende/etiketten.pdf").status_code, 403)
         self.login("hans")
         self.assertEqual(self.c.get(f"/gegenstaende/{a.id}/etikett.pdf").status_code, 403)
+
+    def test_print_page_one_label_per_sheet_in_portrait(self):
+        """2.11.0: the dialog opens a print page instead of the PDF – a web page starts the print dialog in portrait,
+        which is how Brother QL drivers describe the 62 × 29 mm label (the PDF made the browser pick landscape)."""
+        self.laptop(secret="")
+        self.laptop(secret="", name="Zweiter <b>", inventory_no="IT-0043")
+        db.session.add(Asset(name="Fremd", category="Laptop", group_id=self.hr.id))
+        db.session.commit()
+        self.login("vera")
+        index = self.c.get("/gegenstaende?kategorie=Laptop").get_data(as_text=True)
+        self.assertIn('action="/gegenstaende/etiketten"', index)              # the dialog opens the print page
+        r = self.c.get("/gegenstaende/etiketten?kategorie=Laptop&anzahl=2&fusszeile=IT+%C2%B7+123")
+        html = r.get_data(as_text=True)
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.headers["Cache-Control"], "private, no-store")
+        self.assertEqual(html.count('<div class="label"><svg'), 4)             # 2 items × 2 copies
+        self.assertNotIn("Fremd", html)                                         # own group only
+        self.assertIn("Zweiter &lt;b&gt;", html)                                # escaped
+        self.assertIn("IT · 123", html)
+        self.assertIn('width="62mm" height="29mm"', html)
+        self.assertIn("data-autoprint", html)
+        self.assertIn('href="/gegenstaende/etiketten.pdf?kategorie=Laptop&amp;fusszeile=IT+%C2%B7+123&amp;anzahl=2"', html)
+        self.assertIn('<html lang="de">', html)
+        self.assertNotIn("style=", html)                                        # CSP: no inline styles
+        css = (Path(__file__).resolve().parent.parent / "assetlotse/static/css/labels.css").read_text()
+        self.assertNotIn("size:", css.split("@page", 1)[1].split("}", 1)[0])    # no orientation: it would turn the page
+        a = Asset.query.filter_by(inventory_no="IT-0042").one()
+        html = self.c.get(f"/gegenstaende/{a.id}/etikett?anzahl=3").get_data(as_text=True)
+        self.assertEqual(html.count('<div class="label"><svg'), 3)
+        self.assertIn(f'href="/gegenstaende/{a.id}/etikett.pdf?anzahl=3"', html)
+        r = self.c.get("/gegenstaende/etiketten?kategorie=Gibtsnicht", follow_redirects=True)
+        self.assertIn("Keine Gegenstände für Etiketten", r.get_data(as_text=True))
+        # url_for options from the address never get into the PDF link
+        html = self.c.get(f"/gegenstaende/{a.id}/etikett?_external=1&_scheme=javascript&_anchor=x&x=1").get_data(
+            as_text=True)
+        self.assertIn(f'href="/gegenstaende/{a.id}/etikett.pdf"', html)
+        self.assertNotIn("javascript", html)
+        for odd in ("asset_id=7", "_method=POST", "endpoint=x"):                # no error page either
+            self.assertEqual(self.c.get(f"/gegenstaende/{a.id}/etikett?{odd}").status_code, 200, odd)
+            self.assertEqual(self.c.get(f"/gegenstaende/etiketten?{odd}").status_code, 200, odd)
+        self.login("mia")
+        self.assertEqual(self.c.get(f"/gegenstaende/{a.id}/etikett").status_code, 403)
+        self.assertEqual(self.c.get("/gegenstaende/etiketten").status_code, 403)
+
+    def test_print_page_and_pdf_share_the_layout(self):
+        from assetlotse import labels
+        lab = labels.Label("Aspire A315-43", "Laptop · Acer · S/N NXK7UEV00621", "HW020", "AAP - Assets")
+        items = labels.layout(lab)
+        texts = [i.text for i in items if isinstance(i, labels.Text)]
+        self.assertEqual(texts, ["Aspire A315-43", "Laptop · Acer · S/N NXK7UEV00621", "HW020", "AAP - Assets"])
+        svg = labels.svg(lab)
+        pdf = labels.page_content(lab).decode("latin-1")
+        bars = [i for i in items if isinstance(i, labels.Bar)]
+        self.assertEqual(pdf.count(" re"), len(bars))
+        import re
+        self.assertEqual(re.search(r'<path d="([^"]*)"', svg).group(1).count("z"), len(bars))
+        self.assertIn('<text x="7.09"', svg)                                    # margin 2.5 mm
+        self.assertIn('font-weight="bold">Aspire A315-43</text>', svg)
 
     def test_umlauts_and_special_characters_in_text(self):
         a = self.laptop(secret="", name="Schlüssel (Haus) \\ Ä", inventory_no="Ü-12")

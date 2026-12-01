@@ -2,6 +2,18 @@
 
 The current version is shown at the bottom left of the sidebar after signing in.
 
+## 2.11.0 – 2026-12-01
+
+**Changed**
+- **Labels print right without adjusting anything.** The label dialog now opens a print page (one 62 × 29 mm label
+  per sheet, drawn as SVG with the same layout as the PDF) and the browser's print dialog opens by itself. Reason:
+  for a 62 × 29 mm PDF page, Chrome and Edge pick landscape, while Brother QL drivers call this label portrait – the
+  label came out turned and shrunk unless one switched to portrait by hand. A web page starts in portrait, so it
+  comes out right; the browser remembers the printer. The PDF stays available on the print page (*Download as PDF*)
+  and under the old addresses. Printing without any dialog is not possible from a web page (the browser does not let
+  a website pick a printer) – Pocket Knife can do that only because it has administrator access to the computers.
+- Label dialog: the button is now *Print*; help, README and manuals describe the new way.
+
 ## 2.10.2 – 2026-11-28
 
 **Changed**

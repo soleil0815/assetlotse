@@ -1,4 +1,4 @@
-"""Barcode labels as PDF – without extra libraries.
+"""Barcode labels as PDF and as a print page (SVG) – without extra libraries.
 
 Format: 62 × 29 mm (Brother QL standard label DK-11209 or 62 mm continuous tape), one page per label.
 Content: name, category/model, barcode (Code 128) and the number in plain text below it.
@@ -206,17 +206,36 @@ def _f(v: float) -> str:
     return f"{v:.2f}".rstrip("0").rstrip(".")
 
 
-def page_content(label: Label) -> bytes:
+@dataclass
+class Text:
+    x: float          # PDF points from the left, baseline from the bottom
+    y: float
+    size: float
+    bold: bool
+    text: str
+
+
+@dataclass
+class Bar:
+    x: float          # PDF points, lower left corner
+    y: float
+    w: float
+    h: float
+
+
+def layout(label: Label) -> list:
+    """Everything on the label as positioned text and bars (PDF points, origin bottom left) – the same layout
+    for the PDF and for the print page (svg)."""
     W, H, M = LABEL_W_MM * MM, LABEL_H_MM * MM, MARGIN_MM * MM
-    ops: list[str] = []
+    items: list = []
     inner = W - 2 * M
 
     # name (bold) and additional line
     y = H - M - 8.5
-    ops.append(f"BT /F2 9 Tf {_f(M)} {_f(y)} Td {_pdf_string(fit(label.title, 9, inner, True))} Tj ET")
+    items.append(Text(M, y, 9, True, fit(label.title, 9, inner, True)))
     if label.subtitle:
         y -= 8
-        ops.append(f"BT /F1 6.5 Tf {_f(M)} {_f(y)} Td {_pdf_string(fit(label.subtitle, 6.5, inner))} Tj ET")
+        items.append(Text(M, y, 6.5, False, fit(label.subtitle, 6.5, inner)))
 
     # barcode, horizontally centered, with quiet zone
     modules = module_count(label.code) + 2 * QUIET_MODULES
@@ -225,20 +244,53 @@ def page_content(label: Label) -> bytes:
     bar_y = M + 10
     x0 = (W - modules * module) / 2 + QUIET_MODULES * module
     for start, width in code128_modules(label.code):
-        ops.append(f"{_f(x0 + start * module)} {_f(bar_y)} {_f(width * module)} {_f(bar_h)} re")
-    ops.append("f")
+        items.append(Bar(x0 + start * module, bar_y, width * module, bar_h))
 
     # plain-text number (centered) and organization (right, small)
     code_text = fit(label.text or label.code, 8, inner * 0.6, True)
     cw = text_width(code_text, 8, True)
-    ops.append(f"BT /F2 8 Tf {_f((W - cw) / 2)} {_f(M + 1.5)} Td {_pdf_string(code_text)} Tj ET")
+    items.append(Text((W - cw) / 2, M + 1.5, 8, True, code_text))
     if label.footer:
         room = (W - M) - ((W + cw) / 2 + 6)          # space to the right of the number
         foot = fit(label.footer, 5.5, room) if room > 20 else ""
         fw = text_width(foot, 5.5)
         if foot and foot != "…":
-            ops.append(f"BT /F1 5.5 Tf {_f(W - M - fw)} {_f(M + 1.5)} Td {_pdf_string(foot)} Tj ET")
+            items.append(Text(W - M - fw, M + 1.5, 5.5, False, foot))
+    return items
+
+
+def page_content(label: Label) -> bytes:
+    ops: list[str] = []
+    bars = []
+    for it in layout(label):
+        if isinstance(it, Bar):
+            bars.append(f"{_f(it.x)} {_f(it.y)} {_f(it.w)} {_f(it.h)} re")
+        else:
+            ops.append(f"BT /{'F2' if it.bold else 'F1'} {_f(it.size)} Tf {_f(it.x)} {_f(it.y)} Td "
+                       f"{_pdf_string(it.text)} Tj ET")
+    if bars:
+        ops.insert(0, "\n".join(bars) + "\nf")
     return ("0 g\n" + "\n".join(ops) + "\n").encode("latin-1")
+
+
+def svg(label: Label) -> str:
+    """The label as SVG for the print page – 62 × 29 mm, same layout as the PDF. Helvetica metrics (Arial and
+    Liberation Sans have the same widths), so the shortening with "…" fits as in the PDF."""
+    from markupsafe import escape
+    W, H = LABEL_W_MM * MM, LABEL_H_MM * MM
+    parts = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {_f(W)} {_f(H)}" width="{_f(LABEL_W_MM)}mm" '
+             f'height="{_f(LABEL_H_MM)}mm" class="label-svg" role="img" aria-label="{escape(label.title)}">']
+    bars = []
+    for it in layout(label):
+        if isinstance(it, Bar):
+            bars.append(f"M{_f(it.x)} {_f(H - it.y - it.h)}h{_f(it.w)}v{_f(it.h)}h{_f(-it.w)}z")
+        else:
+            weight = ' font-weight="bold"' if it.bold else ""
+            parts.append(f'<text x="{_f(it.x)}" y="{_f(H - it.y)}" font-size="{_f(it.size)}"{weight}>'
+                         f"{escape(it.text)}</text>")
+    parts.insert(1, f'<path d="{"".join(bars)}" shape-rendering="crispEdges"/>')
+    parts.append("</svg>")
+    return "".join(parts)
 
 
 def build_pdf(labels: list[Label], title: str = "Labels") -> bytes:

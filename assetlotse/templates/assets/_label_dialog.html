@@ -1,4 +1,4 @@
-{# Print dialog for labels (2.8.0). Expects: dlg_id, action (URL of the PDF), single (one item?), hidden (filters);
+{# Print dialog for labels (2.8.0). Expects: dlg_id, action (URL of the print page, 2.11.0), single (one item?), hidden (filters);
    for a selection also label_items (number of items) – the dialog then shows the total and stops at the limit. #}
 {% set max_labels = label_limits.labels %}
 {% set too_many = not single and label_items > max_labels %}
@@ -20,10 +20,10 @@
       {% elif too_many %}<div class="notice warn u-mt-8">{{ _n("The selection has {n} item – at most {max} labels per print run. Please narrow the selection with the filters.", "The selection has {n} items – at most {max} labels per print run. Please narrow the selection with the filters.", label_items, max=max_labels) }}</div>
       {% else %}<div class="hint">{{ _n("{n} item in this selection", "{n} items in this selection", label_items) }} · {{ _("Labels in total:") }} <b data-label-total>{{ label_items }}</b> {{ _("(at most {max})", max=max_labels) }}</div>{% endif %}
       {% endif %}</div>
-    <p class="muted u-fs-13">{{ _("Format 62 × 29 mm – e.g. Brother QL with continuous tape. Print at “Actual size” / 100 %.") }}</p>
+    <p class="muted u-fs-13">{{ _("Format 62 × 29 mm – e.g. Brother QL. A print page opens in a new tab: choose the label printer there, the browser remembers it. The PDF can be downloaded there as well.") }}</p>
     <div class="actions u-jc-end u-mt-16">
       <button type="button" class="btn" data-dialog-close>{{ _("Cancel") }}</button>
-      <button class="btn primary"{{ " disabled" if too_many or (not single and not label_items) }}>{{ icon("download") }} {{ _("Create PDF") }}</button>
+      <button class="btn primary"{{ " disabled" if too_many or (not single and not label_items) }}>{{ icon("tag") }} {{ _("Print") }}</button>
     </div>
   </form>
 </dialog>

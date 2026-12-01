@@ -1,0 +1,29 @@
+<!doctype html>
+{# Print page for labels (2.11.0): one label (62 × 29 mm) per printed page, the print dialog opens by itself.
+   Unlike a PDF of the same label, a web page starts the print dialog in portrait – which is what label printer
+   drivers such as Brother QL call the 62 × 29 mm label; the PDF made the browser choose landscape and shrink it. #}
+<html lang="{{ get_locale() }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>{{ title }} · {{ org_name }}</title>
+  <link rel="icon" href="{{ brand.favicon_url or url_for('static', filename='img/favicon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/labels.css') }}?v={{ asset_rev }}">
+  <script src="{{ url_for('static', filename='js/labels.js') }}?v={{ asset_rev }}" defer></script>
+</head>
+<body data-autoprint>
+  <header class="screen-only">
+    <h1>{{ title }}</h1>
+    <p>{{ _n("{n} label", "{n} labels", svgs|length) }} · 62 × 29 mm</p>
+    <p class="actions">
+      <button type="button" class="primary" data-print>{{ _("Print") }}</button>
+      <a href="{{ pdf_url }}">{{ _("Download as PDF") }}</a>
+    </p>
+    <p class="hint">{{ _("Choose the label printer in the print dialog – the browser remembers it for next time. Leave the layout at “Portrait” and the scale at 100 % (“Default”).") }}</p>
+  </header>
+  <main>
+    {% for s in svgs %}<div class="label">{{ s|safe }}</div>{% endfor %}
+  </main>
+</body>
+</html>
