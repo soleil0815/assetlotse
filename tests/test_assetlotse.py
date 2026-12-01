@@ -1154,3 +1154,24 @@ class MultipleSelectionTests(Base):
                                      data={"ids": str(a.id), "name": "X"}).status_code, 400)
         db.session.refresh(a)
         self.assertEqual(a.name, "Laptop Dell")
+
+    def test_edit_together_returns_to_the_same_page_and_sorting(self):
+        a, b, c = self._items()
+        self.login("vera")
+        html = self.c.get("/gegenstaende?sort=inventory&kategorie=Laptop").get_data(as_text=True)
+        self.assertIn('action="/gegenstaende/sammelbearbeitung?sort=inventory&amp;kategorie=Laptop"', html)
+        r = self.c.post("/gegenstaende/sammelbearbeitung?sort=inventory&seite=2&kategorie=Laptop",
+                        data={"ids": str(a.id), "model": "X"})
+        self.assertTrue(r.headers["Location"].endswith("/gegenstaende?kategorie=Laptop&sort=inventory&seite=2"))
+        r = self.c.post("/gegenstaende/sammelbearbeitung?sort=javascript&seite=x",
+                        data={"ids": str(a.id), "model": "Y"})
+        self.assertTrue(r.headers["Location"].endswith("/gegenstaende"))      # unknown values are dropped
+
+    def test_only_kept_groups_is_not_reported_as_unchanged(self):
+        general = self.laptop(group_id=None)
+        self.login("vera")
+        r = self.c.post("/gegenstaende/sammelbearbeitung", data={"ids": str(general.id), "group_id": str(self.it.id)},
+                        follow_redirects=True)
+        html = r.get_data(as_text=True)
+        self.assertIn("behält seine Gruppe, weil er vertrauliche Angaben enthält", html)
+        self.assertNotIn("hatten diese Werte bereits", html)

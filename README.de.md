@@ -274,8 +274,8 @@ die Nummer im Klartext; klein unten rechts eine **Fußzeile**, z. B. „Firma Gm
 In der **Listenansicht** des Bestands finden Verwalter vor jedem Gegenstand, den sie verwalten, ein Kästchen:
 
 - Einzelne Gegenstände **anhaken**, mit **Umschalt+Klick** auf ein zweites Kästchen den ganzen Bereich dazwischen,
-  oder mit dem Kästchen in der Kopfzeile alle Gegenstände der Seite. Hat der Filter mehr Gegenstände als die Seite,
-  erscheint **Alle N passenden Gegenstände auswählen** (höchstens 500).
+  oder mit dem Kästchen in der Kopfzeile alle Gegenstände der Seite. Ist die ganze Seite angehakt und hat der Filter
+  mehr Gegenstände, erscheint **Alle N passenden Gegenstände auswählen** (nur wenn der Filter höchstens 500 findet).
 - Eine Leiste unten im Fenster zeigt, wie viele Gegenstände ausgewählt sind (und wie viele davon nicht auf dieser
   Seite stehen): **Etiketten drucken**, **Gemeinsam bearbeiten** und **Auswahl aufheben**.
 - **Gemeinsam bearbeiten** setzt Bezeichnung, Hersteller, Modell, Kategorie, Gruppe und/oder Standort für alle

@@ -109,7 +109,7 @@
      data-pick-matches="{{ label_items }}" data-pick-all-url="{{ url_for('assets.pick_all', **pick_filters) }}"
      role="region" aria-label="{{ _("Selected items") }}">
   <span class="pick-count" aria-live="polite" data-pick-summary></span>
-  {% if label_items <= bulk.max %}<button type="button" class="btn sm ghost hide" data-pick-all>{{ _n("Select the {n} matching item", "Select all {n} matching items", label_items) }}</button>{% endif %}
+  {% if label_items <= bulk.max %}<button type="button" class="btn sm ghost hide" data-pick-all>{{ _("Select all {n} matching items", n=label_items) }}</button>{% endif %}
   <span class="pick-note muted" data-pick-note aria-live="polite"></span>
   <span class="grow"></span>
   <button type="button" class="btn sm" data-dialog-open="pick-label-dlg">{{ icon("tag") }} {{ _("Print labels") }}</button>

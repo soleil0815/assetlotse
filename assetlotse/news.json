@@ -1,789 +1,789 @@
 {
- "_info": "Neuigkeiten in der App (Seite /neuigkeiten). Pro Version kurze Einträge für die Menschen, die AssetLotse benutzen – nicht das technische CHANGELOG. kind: feature | security | fix. audience: all | manager | admin (wer es sieht; Admins sehen alles). Neueste zuerst.",
- "entries": [
-  {
-   "version": "2.12.0",
-   "date": "2026-12-01",
-   "kind": "feature",
-   "audience": "manager",
-   "de": {
-    "title": "Mehrfachauswahl im Bestand",
-    "text": "In der Listenansicht des Bestands setzen Sie jetzt Haken vor die Gegenstände – einzeln, mit Umschalt+Klick einen ganzen Bereich oder alle auf der Seite. Unten erscheint eine Leiste: Etiketten nur für die ausgewählten Gegenstände drucken oder Bezeichnung, Hersteller, Modell, Kategorie, Gruppe und Standort für alle auf einmal ändern. Die Haken bleiben erhalten, auch wenn Sie aus Versehen einen Gegenstand öffnen oder die Seite wechseln – nur „Auswahl aufheben“ entfernt sie."
-   },
-   "en": {
-    "title": "Multiple selection in the inventory",
-    "text": "In the list view of the inventory you can now tick items – one by one, a whole range with Shift+click, or all on the page. A bar appears at the bottom: print labels for just the ticked items, or change name, manufacturer, model, category, group and location for all of them at once. The ticks stay when you open an item by mistake or move to another page – only “Clear selection” removes them."
-   }
-  },
-  {
-   "version": "2.11.0",
-   "date": "2026-12-01",
-   "kind": "feature",
-   "audience": "manager",
-   "de": {
-    "title": "Etiketten kommen richtig aus dem Drucker",
-    "text": "„Drucken“ im Etikettendialog öffnet jetzt eine Druckseite, und der Druckdialog erscheint von selbst. Sie beginnt im Hochformat – so erwartet es der Brother-QL-Treiber –, das Etikett kommt also ohne Umstellen in voller Größe heraus. Den Etikettendrucker wählen Sie einmal, der Browser merkt ihn sich. Das PDF gibt es dort weiterhin zum Herunterladen."
-   },
-   "en": {
-    "title": "Labels come out of the printer right",
-    "text": "“Print” in the label dialog now opens a print page, and the print dialog appears by itself. It starts in portrait – what the Brother QL driver expects – so the label comes out full size without adjusting anything. Choose the label printer once; the browser remembers it. The PDF is still available there as a download."
-   }
-  },
-  {
-   "version": "2.10.2",
-   "date": "2026-11-28",
-   "kind": "feature",
-   "audience": "admin",
-   "de": {
-    "title": "Projektseite auf GitHub jetzt englisch",
-    "text": "Die Beschreibung auf GitHub erscheint jetzt zuerst auf Englisch; die deutsche Fassung ist dort weiterhin verlinkt. Am Programm selbst ändert sich nichts."
-   },
-   "en": {
-    "title": "Project page on GitHub now in English",
-    "text": "The description on GitHub now appears in English first; the German version is still linked there. The program itself is unchanged."
-   }
-  },
-  {
-   "version": "2.10.1",
-   "date": "2026-11-25",
-   "kind": "feature",
-   "audience": "admin",
-   "de": {
-    "title": "Sicherungen von Hand kosten keine Tage mehr",
-    "text": "Die eingestellte Anzahl unter Datensicherung zählt jetzt nur noch die täglichen Sicherungen – 10 heißt also wirklich 10 Tage. Von den Sicherungen von Hand und vor einer Wiederherstellung bleiben zusätzlich die neuesten 5, von denen vor einem Update die neuesten 3, jeweils höchstens 30 Tage. Die neueste Sicherung wird nie automatisch gelöscht. Ist die automatische Sicherung abgeschaltet, gilt die Anzahl für die Sicherungen von Hand."
-   },
-   "en": {
-    "title": "Manual backups no longer cost days",
-    "text": "The number set under Backup now counts the daily backups only – so 10 really means 10 days. In addition, the newest 5 manual and before-restore backups and the newest 3 before-update backups are kept, each for at most 30 days. The newest backup is never deleted automatically. With automatic backups switched off, the number applies to the manual backups."
-   }
-  },
-  {
-   "version": "2.10.0",
-   "date": "2026-11-24",
-   "kind": "security",
-   "audience": "all",
-   "de": {
-    "title": "Abmelden wirkt jetzt sofort überall",
-    "text": "Anmeldungen werden jetzt auf dem Server geführt: Wer sich abmeldet, das Passwort ändert oder „auf allen anderen Geräten abmelden“ wählt, beendet die Anmeldung wirklich – auch eine Kopie aus dem Browser gilt danach nicht mehr. Deshalb müssen sich nach diesem Update alle einmal neu anmelden. Unter Profil → Sicherheit sehen Sie, ob Sie noch woanders angemeldet sind."
-   },
-   "en": {
-    "title": "Signing out now takes effect everywhere at once",
-    "text": "Sign-ins are now kept on the server: signing out, changing the password or choosing “sign out on all other devices” really ends the sign-in – even a copy from the browser no longer works afterwards. That is why everyone has to sign in once more after this update. Profile → Security shows whether you are still signed in elsewhere."
-   }
-  },
-  {
-   "version": "2.10.0",
-   "date": "2026-11-24",
-   "kind": "feature",
-   "audience": "all",
-   "de": {
-    "title": "Sprache, Formulare und Handbuch",
-    "text": "Im Profil sehen Sie jetzt, welche Sprache für Sie gespeichert ist, und können zum Standard der Einrichtung zurückkehren; die Sprache des Browsers zählt nicht mehr. Formulare lassen sich nicht mehr versehentlich doppelt absenden, und das Ausfüllen eines Formulars zählt als Aktivität für die automatische Abmeldung. Das Handbuch (PDF) ist auf dem neuesten Stand."
-   },
-   "en": {
-    "title": "Language, forms and manual",
-    "text": "Your profile now shows which language is saved for you and lets you go back to your organisation's default; the browser language no longer counts. Forms can no longer be sent twice by accident, and filling in a form counts as activity for the automatic sign-out. The manual (PDF) is up to date."
-   }
-  },
-  {
-   "version": "2.10.0",
-   "date": "2026-11-24",
-   "kind": "feature",
-   "audience": "manager",
-   "de": {
-    "title": "Etiketten für eine Auswahl",
-    "text": "Der Druckdialog zeigt, wie viele Gegenstände die Auswahl hat und wie viele Etiketten es insgesamt werden – und sagt rechtzeitig, wenn es mehr als 500 wären."
-   },
-   "en": {
-    "title": "Labels for a selection",
-    "text": "The print dialog shows how many items the selection has and how many labels that makes in total – and tells you in time if it would be more than 500."
-   }
-  },
-  {
-   "version": "2.10.0",
-   "date": "2026-11-24",
-   "kind": "feature",
-   "audience": "admin",
-   "de": {
-    "title": "Update-Hinweis, Diagnose und Einstellungen",
-    "text": "Der Hinweis auf eine neue Version ist jetzt eine kurze Zeile; Befehle und Änderungen stehen auf der Diagnose-Seite. Jede Auffälligkeit dort verlinkt die passende Seite, Fehler der Update-Prüfung sind übersetzt. Die Einstellungen markieren Reiter mit ungespeicherten Änderungen und fragen vor dem Verlassen; unter Allgemein steht, wie viele Konten eine eigene Sprache gewählt haben. Sicherungen vor einem Update bleiben höchstens 30 Tage zusätzlich erhalten."
-   },
-   "en": {
-    "title": "Update notice, diagnostics and settings",
-    "text": "The notice about a new version is now one short line; commands and release notes are on the diagnostics page. Every finding there links to the matching page, and errors of the update check are translated. The settings mark tabs with unsaved changes and ask before leaving; General shows how many accounts have chosen their own language. Backups before an update are kept at most 30 days in addition."
-   }
-  },
-  {
-   "version": "2.9.1",
-   "date": "2026-11-24",
-   "kind": "security",
-   "audience": "all",
-   "de": {
-    "title": "Code-Audit: Korrekturen",
-    "text": "Passkeys von Active-Directory-Konten werden nur noch angenommen, wenn die AD-Kennung des Kontos passt. Die HTTPS-Umstellung hinter dem Reverse-Proxy kann nicht mehr von einem beliebigen Rechner im Netz für alle ausgelöst werden. Das Diagnosepaket ersetzt Namen im Protokoll jetzt vollständig. Außerdem: Der Update-Hinweis funktioniert auch nach dem monatlichen Sicherheitsupdate, die Fußzeile der Etiketten folgt wieder dem Namen der Einrichtung, E-Mails beginnen mit „Guten Tag“, und einige Meldungen sagen jetzt, was zu tun ist."
-   },
-   "en": {
-    "title": "Code audit: fixes",
-    "text": "Passkeys of Active Directory accounts are only accepted when the account's AD identifier matches. Switching to HTTPS behind the reverse proxy can no longer be triggered for everyone by any computer on the network. The diagnostic package now replaces names in the log completely. Also: the update notice works after the monthly security update too, the label footer follows the organization name again, and several messages now say what to do."
-   }
-  },
-  {
-   "version": "2.9.0",
-   "date": "2026-11-20",
-   "kind": "feature",
-   "audience": "admin",
-   "de": {
-    "title": "Hinweis auf neue Versionen",
-    "text": "AssetLotse fragt jetzt einmal am Tag bei GitHub nach, ob es eine neue Version gibt, und zeigt Administratoren dann oben einen Hinweis – praktisch, wenn der Container nicht automatisch aktualisiert wird. Über die Installation wird nichts gesendet. Den Stand und „Jetzt prüfen“ finden Sie unter Administration → Diagnose, abschalten lässt es sich unter Einstellungen → Allgemein."
-   },
-   "en": {
-    "title": "Notice of new versions",
-    "text": "Once a day AssetLotse now asks GitHub whether there is a new version and then shows administrators a notice at the top – handy if the container is not updated automatically. Nothing about the installation is sent. The state and “Check now” are under Administration → Diagnostics; switch it off under Settings → General."
-   }
-  },
-  {
-   "version": "2.8.1",
-   "date": "2026-11-19",
-   "kind": "fix",
-   "audience": "all",
-   "de": {
-    "title": "Passkey-Anmeldung am Handy zuverlässiger",
-    "text": "Füllt der Passwort-Manager am Handy gleichzeitig Benutzername und Kennwort aus, während Sie den Passkey bestätigen, gewinnt jetzt der Passkey – es folgt keine Nachfrage nach dem zweiten Faktor mehr. Fragt AssetLotse nach dem Kennwort doch nach dem zweiten Faktor, bestätigen Sie dort einfach „Mit Passkey“."
-   },
-   "en": {
-    "title": "More reliable passkey sign-in on phones",
-    "text": "If the password manager on your phone fills in user name and password while you confirm the passkey, the passkey now wins – no request for the second factor follows. If AssetLotse does ask for the second factor after the password, simply choose “Confirm with passkey” there."
-   }
-  },
-  {
-   "version": "2.8.0",
-   "date": "2026-11-19",
-   "kind": "feature",
-   "audience": "manager",
-   "de": {
-    "title": "Fußzeile auf Etiketten",
-    "text": "Beim Etikettendruck öffnet sich jetzt ein kleiner Dialog: Dort legen Sie die Fußzeile fest – z. B. Firma und Telefonnummer der IT – und wie viele Etiketten Sie brauchen. Administratoren hinterlegen die Fußzeile für alle unter Einstellungen → Bestand & Ausgabe → Etiketten."
-   },
-   "en": {
-    "title": "Footer on labels",
-    "text": "Printing labels now opens a small dialog: set the footer there – e.g. company and IT phone number – and how many labels you need. Administrators set the footer for everyone under Settings → Inventory & issuing → Labels."
-   }
-  },
-  {
-   "version": "2.7.1",
-   "date": "2026-11-18",
-   "kind": "feature",
-   "audience": "admin",
-   "de": {
-    "title": "Aussagekräftigeres Protokoll",
-    "text": "Der stündliche Abgleich mit dem Active Directory schreibt nur noch dann eine Zeile ins Protokoll, wenn sich etwas geändert hat. Das Protokoll – und damit das Diagnosepaket – reicht so deutlich weiter zurück."
-   },
-   "en": {
-    "title": "More meaningful log",
-    "text": "The hourly Active Directory sync now only writes a line to the log when something changed. The log – and with it the diagnostic package – now reaches back much further."
-   }
-  },
-  {
-   "version": "2.7.0",
-   "date": "2026-11-15",
-   "kind": "feature",
-   "audience": "admin",
-   "de": {
-    "title": "Diagnose und Diagnosepaket",
-    "text": "Unter Administration → Diagnose prüft AssetLotse die Installation und zeigt Auffälligkeiten an. „Diagnosepaket herunterladen“ erzeugt eine anonymisierte ZIP-Datei mit Version, Zustand, Einstellungen und Protokoll – zum Weitergeben, wenn Sie Hilfe brauchen. Namen, Adressen und Geheimnisse sind nicht enthalten."
-   },
-   "en": {
-    "title": "Diagnostics and diagnostic package",
-    "text": "Under Administration → Diagnostics AssetLotse checks the installation and shows findings. “Download diagnostic package” creates an anonymized ZIP file with version, state, settings and log – to pass on when you need help. Names, addresses and secrets are not included."
-   }
-  },
-  {
-   "version": "2.6.1",
-   "date": "2026-11-14",
-   "kind": "feature",
-   "audience": "all",
-   "de": {
-    "title": "Hinweis auf Passkeys am Handy",
-    "text": "Melden Sie sich auf Handy oder Tablet mit Passwort an und haben dort noch keinen Passkey, weist AssetLotse Sie einmal darauf hin. „Jetzt einrichten“ führt direkt zum Anlegen, „Nicht mehr anzeigen“ blendet den Hinweis dauerhaft aus."
-   },
-   "en": {
-    "title": "Passkey hint on phones",
-    "text": "If you sign in with your password on a phone or tablet and have no passkey there yet, AssetLotse points this out once. “Set up now” takes you straight to creating one, “Don't show again” hides the hint for good."
-   }
-  },
-  {
-   "version": "2.6.0",
-   "date": "2026-11-14",
-   "kind": "feature",
-   "audience": "all",
-   "de": {
-    "title": "Anmelden mit Passkey",
-    "text": "Sie können sich jetzt mit Face ID, Fingerabdruck oder Geräte-PIN anmelden – ohne Benutzername und Passwort, z. B. auf dem iPhone. Legen Sie dazu auf dem Gerät unter Sicherheit einen Passkey an und tippen Sie danach auf der Anmeldeseite auf „Mit Passkey anmelden“. Funktioniert nur über HTTPS."
-   },
-   "en": {
-    "title": "Sign in with a passkey",
-    "text": "You can now sign in with Face ID, fingerprint or the device PIN – without username and password, e.g. on an iPhone. Create a passkey under Security on that device, then tap “Sign in with a passkey” on the sign-in page. Only works over HTTPS."
-   }
-  },
-  {
-   "version": "2.6.0",
-   "date": "2026-11-14",
-   "kind": "feature",
-   "audience": "admin",
-   "de": {
-    "title": "Passkeys und Active Directory",
-    "text": "Konten aus dem Active Directory können Passkeys nur nutzen, wenn das Dienstkonto eingerichtet ist: Bei jeder Passkey-Anmeldung prüft AssetLotse im AD, ob das Konto noch aktiv ist, und gleicht Rolle und Gruppen ab. Abschalten lässt sich die Passkey-Anmeldung unter Einstellungen → Sicherheit."
-   },
-   "en": {
-    "title": "Passkeys and Active Directory",
-    "text": "Active Directory accounts can only use passkeys when the service account is configured: at every passkey sign-in AssetLotse checks in AD that the account is still active and synchronizes role and groups. Passkey sign-in can be switched off under Settings → Security."
-   }
-  },
-  {
-   "version": "2.5.3",
-   "date": "2026-11-13",
-   "kind": "feature",
-   "audience": "admin",
-   "de": {
-    "title": "Kaffee-Hinweis neu gestaltet",
-    "text": "Der Hinweis „Einen Kaffee spendieren“ steht jetzt als Leiste unten auf der Übersicht und der Info-Seite statt in der Seitenleiste. Sehen können ihn weiterhin nur Administratoren."
-   },
-   "en": {
-    "title": "Coffee note redesigned",
-    "text": "The “Buy me a coffee” note is now a bar at the bottom of the dashboard and the Info page instead of in the sidebar. As before, only administrators see it."
-   }
-  },
-  {
-   "version": "2.5.2",
-   "date": "2026-11-12",
-   "kind": "feature",
-   "audience": "admin",
-   "de": {
-    "title": "Einstellungen nach Themen geordnet",
-    "text": "Die Einstellungen sind jetzt in fünf Reiter gegliedert: Allgemein, Bestand & Ausgabe, Konten, Sicherheit und Datenschutz. Das interne Netz hat einen eigenen Abschnitt unter Sicherheit. Gespeichert wird weiterhin alles mit einem Klick."
-   },
-   "en": {
-    "title": "Settings sorted by topic",
-    "text": "The settings are now divided into five tabs: General, Inventory & issuing, Accounts, Security and Privacy. The internal network has a section of its own under Security. Everything is still saved with one click."
-   }
-  },
-  {
-   "version": "2.5.1",
-   "date": "2026-11-09",
-   "kind": "feature",
-   "audience": "admin",
-   "de": {
-    "title": "Notfallbefehle, falls Sie sich aussperren",
-    "text": "Neue Befehle auf dem Server: make-admin gibt einem Konto die Admin-Rolle zurück, unlock hebt die Anmeldesperre sofort auf, list-admins zeigt alle Admin-Konten. Was in welchem Fall hilft, steht in der Hilfe unter „Wartung“."
-   },
-   "en": {
-    "title": "Emergency commands if you lock yourself out",
-    "text": "New commands on the server: make-admin gives an account the admin role back, unlock lifts the sign-in lockout right away, list-admins shows all admin accounts. What helps in which case is in the help under “Maintenance”."
-   }
-  },
-  {
-   "version": "2.5.0",
-   "date": "2026-11-09",
-   "kind": "security",
-   "audience": "admin",
-   "de": {
-    "title": "Strengere Sicherheitsrichtlinie",
-    "text": "Die Seiten kommen jetzt ganz ohne eingebettete Styles aus. Der Browser lässt deshalb nur noch Stylesheets vom eigenen Server zu – damit verschwindet auch der letzte mittlere Fund aus Sicherheitsscans wie OWASP ZAP. Optisch ändert sich nichts."
-   },
-   "en": {
-    "title": "Stricter security policy",
-    "text": "The pages now do without any embedded styles. The browser therefore only accepts stylesheets from your own server – which also removes the last medium finding of security scans such as OWASP ZAP. Nothing changes visually."
-   }
-  },
-  {
-   "version": "2.5.0",
-   "date": "2026-11-09",
-   "kind": "feature",
-   "audience": "admin",
-   "de": {
-    "title": "Sicherheitsupdates am Patchday",
-    "text": "Sicherheitsupdates des Images erscheinen jetzt einmal im Monat am Patchday, dem zweiten Dienstag – am selben Tag wie bei Microsoft und in allen anderen Programmen. Dringende Korrekturen können weiterhin jederzeit dazwischen kommen."
-   },
-   "en": {
-    "title": "Security updates on patch day",
-    "text": "Security updates of the image now appear once a month on patch day, the second Tuesday – the same day as Microsoft's and in all other programs. Urgent fixes can still come in between at any time."
-   }
-  },
-  {
-   "version": "2.4.2",
-   "date": "2026-11-08",
-   "kind": "fix",
-   "audience": "admin",
-   "de": {
-    "title": "HTTPS passt sich dem Reverse-Proxy an",
-    "text": "Die Umleitung auf HTTPS funktioniert jetzt genauso wie in Catalytix und Helfi.Space: AssetLotse leitet erst um, wenn die Adresse einmal per HTTPS erreicht wurde, und sendet HSTS nur, wenn der Proxy das nicht selbst übernimmt (z. B. Synology). Mit Nginx Proxy Manager („Force SSL“) entsteht kein doppelter HSTS-Header mehr."
-   },
-   "en": {
-    "title": "HTTPS adapts to the reverse proxy",
-    "text": "The redirect to HTTPS now works exactly as in Catalytix and Helfi.Space: AssetLotse only redirects once the address has been reached over HTTPS, and sends HSTS only if the proxy does not do so itself (e.g. Synology). With Nginx Proxy Manager (“Force SSL”) there is no duplicate HSTS header any more."
-   }
-  },
-  {
-   "version": "2.4.1",
-   "date": "2026-11-08",
-   "kind": "fix",
-   "audience": "admin",
-   "de": {
-    "title": "Sicherheitsupdates zuverlässiger",
-    "text": "Neue Paketversionen werden nur noch aus einem vollständig bereitgestellten Debian-Stand übernommen. Hat Debian gerade erst etwas veröffentlicht, scheitert das automatische Sicherheitsupdate dadurch nicht mehr. Am Programm und am Server ändert sich nichts."
-   },
-   "en": {
-    "title": "More reliable security updates",
-    "text": "New package versions are only taken from a Debian state that is completely available. If Debian has only just published something, the automatic security update no longer fails because of it. Nothing changes in the program or on the server."
-   }
-  },
-  {
-   "version": "2.4.0",
-   "date": "2026-11-08",
-   "kind": "security",
-   "audience": "admin",
-   "de": {
-    "title": "HTTPS wird erzwungen",
-    "text": "Kommt jemand über den Reverse-Proxy per http:// auf AssetLotse, wird er jetzt automatisch auf https:// umgeleitet, und der Browser merkt sich ein Jahr lang, nur noch HTTPS zu nutzen (HSTS). Der direkte Zugriff über http://IP:9343 im LAN bleibt unverändert."
-   },
-   "en": {
-    "title": "HTTPS is enforced",
-    "text": "Anyone who reaches AssetLotse via the reverse proxy over http:// is now redirected to https:// automatically, and the browser remembers for a year to use HTTPS only (HSTS). Direct access via http://IP:9343 on the LAN is unchanged."
-   }
-  },
-  {
-   "version": "2.3.0",
-   "date": "2026-11-06",
-   "kind": "feature",
-   "audience": "all",
-   "de": {
-    "title": "Förmliche Anrede",
-    "text": "AssetLotse spricht Sie jetzt durchgehend mit „Sie“ an – in der Oberfläche, in E-Mails und in der Hilfe."
-   },
-   "en": {
-    "title": "Formal address in German",
-    "text": "The German interface now addresses people formally (“Sie”) throughout – in the interface, in e-mails and in the help. The English texts are unchanged."
-   }
-  },
-  {
-   "version": "2.2.1",
-   "date": "2026-11-06",
-   "kind": "fix",
-   "audience": "admin",
-   "de": {
-    "title": "Robusterer Bau des Images",
-    "text": "Antwortet der Debian-Paketserver kurz nicht, versucht der Bau neuer Versionen es jetzt mehrmals und nennt sonst den wahren Grund. Am Programm und am Server ändert sich nichts."
-   },
-   "en": {
-    "title": "More robust image build",
-    "text": "If the Debian package server does not answer for a moment, building new versions now tries several times and otherwise names the real cause. Nothing changes in the program or on the server."
-   }
-  },
-  {
-   "version": "2.2.0",
-   "date": "2026-11-06",
-   "kind": "security",
-   "audience": "all",
-   "de": {
-    "title": "Automatische Abmeldung",
-    "text": "Wer längere Zeit nichts in AssetLotse tut, wird automatisch abgemeldet – standardmäßig nach 12 Stunden. Kurz vorher erscheint ein Hinweis: Mit „Weiterarbeiten“ bleiben Sie angemeldet. „Angemeldet bleiben“ gilt jetzt ebenfalls nur bis zu dieser Frist."
-   },
-   "en": {
-    "title": "Automatic sign-out",
-    "text": "Anyone who does nothing in AssetLotse for a while is signed out automatically – after 12 hours by default. Shortly before, a notice appears: “Continue working” keeps you signed in. “Stay signed in” now also only lasts until this limit."
-   }
-  },
-  {
-   "version": "2.2.0",
-   "date": "2026-11-06",
-   "kind": "feature",
-   "audience": "admin",
-   "de": {
-    "title": "Frist für die automatische Abmeldung einstellen",
-    "text": "Unter Administration → Einstellungen → Automatische Abmeldung legen Sie die Frist für alle fest und auf Wunsch kürzere Fristen für Administratoren und für Zugriffe von außen. Dort lässt sich auch der Hinweis vorher abschalten und „Beim Schließen des Browsers abmelden“ einschalten."
-   },
-   "en": {
-    "title": "Set the limit for the automatic sign-out",
-    "text": "Under Administration → Settings → Automatic sign-out you set the limit for everyone and, if you like, shorter limits for administrators and for access from outside. There you can also switch off the notice beforehand and switch on “Sign out when the browser is closed”."
-   }
-  },
-  {
-   "version": "2.1.1",
-   "date": "2026-11-05",
-   "kind": "security",
-   "audience": "admin",
-   "de": {
-    "title": "Schlankeres Image",
-    "text": "Das Image enthält weniger Pakete, die AssetLotse nie benutzt hat (u. a. das Werkzeug „openssl“). Dadurch meldet die Schwachstellenprüfung seltener Funde. Am Server ist nichts zu ändern."
-   },
-   "en": {
-    "title": "Leaner image",
-    "text": "The image contains fewer packages that AssetLotse never used (among them the “openssl” tool). The vulnerability scan therefore reports findings less often. Nothing to change on the server."
-   }
-  },
-  {
-   "version": "2.1.0",
-   "date": "2026-11-04",
-   "kind": "feature",
-   "audience": "admin",
-   "de": {
-    "title": "Protokoll und Befehle auf Englisch",
-    "text": "Die Oberfläche bleibt deutsch und englisch wie bisher. Meldungen im Container-Protokoll und die Ausgaben von Befehlen wie „docker compose run --rm assetlotse backups“ sind jetzt englisch, ebenso das Änderungsprotokoll (CHANGELOG)."
-   },
-   "en": {
-    "title": "Log and commands in English",
-    "text": "The interface stays German and English as before. Messages in the container log and the output of commands such as “docker compose run --rm assetlotse backups” are now in English, as is the change log (CHANGELOG)."
-   }
-  },
-  {
-   "version": "2.0.2",
-   "date": "2026-11-04",
-   "kind": "fix",
-   "audience": "admin",
-   "de": {
-    "title": "Code-Audit: Update und Aufräumen sicherer",
-    "text": "Der Hinweis auf eine veraltete docker-compose.yml nennt wieder die Versionsnummern. „./update.sh --cleanup“ lässt eingehängte Laufwerke und alle Ordner aus, die die docker-compose.yml oder docker-compose.override.yml einbindet – auch wenn gerade kein Container existiert. „./update.sh“ merkt sich auch bei gestopptem Container die bisherige Version zum Zurückgehen. Startet eine ältere Version auf einer neueren Datenbank, wird genau die passende Sicherung genannt."
-   },
-   "en": {
-    "title": "Code audit: safer update and cleanup",
-    "text": "The notice about an outdated docker-compose.yml shows the version numbers again. “./update.sh --cleanup” leaves mounted drives alone, as well as every folder that docker-compose.yml or docker-compose.override.yml mounts – even when no container exists right now. “./update.sh” also remembers the previous version for going back when the container is stopped. If an older version starts on a newer database, exactly the matching backup is named."
-   }
-  },
-  {
-   "version": "2.0.1",
-   "date": "2026-11-01",
-   "kind": "fix",
-   "audience": "all",
-   "de": {
-    "title": "Klare Meldung bei falschem AD-Passwort",
-    "text": "Wer sich mit seinem AD-Konto und einem falschen Passwort anmeldet, sieht wieder „Benutzername oder Passwort ist falsch.“ statt „Anmeldung derzeit nicht möglich“."
-   },
-   "en": {
-    "title": "Clear message for a wrong AD password",
-    "text": "Signing in with an AD account and a wrong password shows “Incorrect username or password.” again instead of “sign-in currently not possible”."
-   }
-  },
-  {
-   "version": "2.0.0",
-   "date": "2026-10-29",
-   "kind": "feature",
-   "audience": "admin",
-   "de": {
-    "title": "Updates wie bei jedem Docker-Programm",
-    "text": "AssetLotse steckt jetzt komplett im Image: Auf dem Server liegen nur noch docker-compose.yml, .env und der Datenordner. Updates gehen mit Dockhand, Watchtower & Co. oder mit „docker compose pull && docker compose up -d“; vor jeder neuen Version sichert AssetLotse die Datenbank selbst. Eine ältere Version startet nicht auf einer neueren Datenbank, sondern nennt die Sicherung zum Zurückspielen. Neu sind auch Images für arm64. Bestehende Installationen: einmal ./update.sh --pull, danach ./update.sh --cleanup."
-   },
-   "en": {
-    "title": "Updates like any Docker program",
-    "text": "AssetLotse now lives entirely in the image: the server only holds docker-compose.yml, .env and the data folder. Update with Dockhand, Watchtower and similar or with “docker compose pull && docker compose up -d”; before every new version AssetLotse backs up the database itself. An older version does not start on a newer database but names the backup to restore. There are also images for arm64 now. Existing installations: once ./update.sh --pull, then ./update.sh --cleanup."
-   }
-  },
-  {
-   "version": "1.12.0",
-   "date": "2026-10-28",
-   "kind": "fix",
-   "audience": "all",
-   "de": {
-    "title": "Kleinere Verbesserungen",
-    "text": "Geräte aus Gruppen mit „Kein Verleih“ zählen nicht mehr als „verfügbar“ und lassen sich nicht selbst verlängern. Eine geänderte E-Mail-Adresse wird im Profil als „wartet auf Bestätigung“ angezeigt; ältere Bestätigungslinks verfallen dabei. Hinweise oben auf der Seite verschwinden nach einer Weile von selbst."
-   },
-   "en": {
-    "title": "Smaller improvements",
-    "text": "Items in groups with “No lending” no longer count as “available” and cannot be extended by the borrower. A changed e-mail address is shown in your profile as “waiting for confirmation”; older confirmation links stop working. Notices at the top of the page now fade out after a while."
-   }
-  },
-  {
-   "version": "1.12.0",
-   "date": "2026-10-28",
-   "kind": "security",
-   "audience": "admin",
-   "de": {
-    "title": "Verwalter und Ersteinrichtung genauer",
-    "text": "Wer den gesamten Bestand verwaltet, ist jetzt ein eigener Haken beim Benutzer („Verwaltet den gesamten Bestand“). Verliert ein Verwalter seine letzte Gruppe – etwa durch den AD-Abgleich –, verwaltet er nichts mehr statt alles. Bestehende Verwalter ohne Gruppe bekamen den Haken beim Update automatisch. Die Ersteinrichtung ist nur noch direkt aus dem internen Netz möglich, nicht über einen Proxy. Das Image enthält kein apt mehr."
-   },
-   "en": {
-    "title": "Managers and first setup tightened",
-    "text": "Managing the whole inventory is now its own checkbox on the user (“Manages the whole inventory”). If a manager loses their last group – for example through the AD sync – they manage nothing instead of everything. Existing managers without a group got the checkbox automatically during the update. First setup only works directly from the internal network, not through a proxy. The image no longer contains apt."
-   }
-  },
-  {
-   "version": "1.11.0",
-   "date": "2026-10-27",
-   "kind": "feature",
-   "audience": "manager",
-   "de": {
-    "title": "Schneller ausgeben und erfassen",
-    "text": "Freie Gegenstände lassen sich direkt aus der Bestandsliste ausgeben – Person wählen, bestätigen. Beim Erfassen schlägt AssetLotse Bezeichnung, Hersteller und Modell aus dem Bestand vor und füllt passende Felder aus; „Ähnlichen anlegen“ übernimmt jetzt auch das Foto. Steht eine Nummer versehentlich bei einem anderen Gerät, lässt sie sich in einem Schritt dorthin übernehmen, wo sie hingehört."
-   },
-   "en": {
-    "title": "Faster issuing and adding",
-    "text": "Free items can be issued straight from the inventory list – pick the person, confirm. When adding items, AssetLotse suggests name, manufacturer and model from the inventory and fills in matching fields; “Add similar” now also copies the photo. If a number is on another device by mistake, it can be moved to the right one in a single step."
-   }
-  },
-  {
-   "version": "1.11.0",
-   "date": "2026-10-27",
-   "kind": "feature",
-   "audience": "admin",
-   "de": {
-    "title": "Gruppen ohne Verleih",
-    "text": "Neu in der Gruppe: „Kein Verleih“. Gegenstände solcher Gruppen werden nie ausgegeben und an der Theke gar nicht erst angeboten."
-   },
-   "en": {
-    "title": "Groups without lending",
-    "text": "New in groups: “No lending”. Items of such groups are never issued and not even offered at the desk."
-   }
-  },
-  {
-   "version": "1.11.0",
-   "date": "2026-10-27",
-   "kind": "feature",
-   "audience": "all",
-   "de": {
-    "title": "Eigene Angaben ändern",
-    "text": "Konten ohne Active Directory ändern Name und E-Mail-Adresse jetzt selbst unter Mein Profil → Meine Angaben."
-   },
-   "en": {
-    "title": "Change your own details",
-    "text": "Accounts without Active Directory now change their name and email address themselves under My profile → My details."
-   }
-  },
-  {
-   "version": "1.10.2",
-   "date": "2026-10-25",
-   "kind": "fix",
-   "audience": "admin",
-   "de": {
-    "title": "Hauptzweig heißt main",
-    "text": "Auf GitHub heißt der Hauptzweig jetzt main. Neue Versionen und Sicherheitsupdates werden nur von dort veröffentlicht."
-   },
-   "en": {
-    "title": "Main branch is called main",
-    "text": "On GitHub the main branch is now called main. New versions and security updates are only published from there."
-   }
-  },
-  {
-   "version": "1.10.1",
-   "date": "2026-10-25",
-   "kind": "feature",
-   "audience": "admin",
-   "de": {
-    "title": "Versionen auf GitHub nachlesen",
-    "text": "Jede neue Version und jedes Sicherheitsupdate erscheint jetzt auch unter Releases auf GitHub – mit der Liste der Änderungen."
-   },
-   "en": {
-    "title": "Versions listed on GitHub",
-    "text": "Every new version and every security update now also appears under Releases on GitHub – with the list of changes."
-   }
-  },
-  {
-   "version": "1.10.0",
-   "date": "2026-10-25",
-   "kind": "security",
-   "audience": "admin",
-   "de": {
-    "title": "Sicherheitsupdates mit eigener Nummer",
-    "text": "Alle Bausteine des Programms sind jetzt auf exakte Versionen festgelegt. Jede Woche werden sie innerhalb ihrer Reihe aktualisiert, getestet und geprüft und – nur wenn alles besteht – als Sicherheitsupdate mit eigener Nummer veröffentlicht (z. B. 1.10.0-s1: gleiches Programm, neue Pakete). Das veröffentlichte Programm wird außerdem täglich auf neu bekannte Schwachstellen geprüft."
-   },
-   "en": {
-    "title": "Security updates with their own number",
-    "text": "All components of the program are now pinned to exact versions. Every week they are updated within their line, tested and scanned and – only if everything passes – published as a security update with its own number (e.g. 1.10.0-s1: same program, new packages). The published program is also scanned every day for newly known vulnerabilities."
-   }
-  },
-  {
-   "version": "1.9.5",
-   "date": "2026-10-24",
-   "kind": "security",
-   "audience": "admin",
-   "de": {
-    "title": "Alle Bausteine bleiben aktuell",
-    "text": "Der wöchentliche Neubau aktualisiert jetzt neben Betriebssystem und Python auch alle Programmbibliotheken auf den neuesten passenden Stand – getestet und auf Schwachstellen geprüft, bevor er veröffentlicht wird."
-   },
-   "en": {
-    "title": "All components stay up to date",
-    "text": "Besides the operating system and Python, the weekly rebuild now also updates all program libraries to the newest compatible version – tested and checked for vulnerabilities before it is published."
-   }
-  },
-  {
-   "version": "1.9.4",
-   "date": "2026-10-24",
-   "kind": "security",
-   "audience": "admin",
-   "de": {
-    "title": "Sicherheitsupdates jede Woche",
-    "text": "Jeden Montag wird die aktuelle Version mit allen Sicherheitsupdates des Betriebssystems neu gebaut, vollständig getestet und auf Schwachstellen geprüft. Nur wenn alles besteht, erscheint sie unter latest – Server, die latest folgen, bekommen die Updates dann von selbst."
-   },
-   "en": {
-    "title": "Security updates every week",
-    "text": "Every Monday the current version is rebuilt with all operating system security updates, fully tested and checked for vulnerabilities. Only if everything passes is it published as latest – servers following latest then get the updates by themselves."
-   }
-  },
-  {
-   "version": "1.9.3",
-   "date": "2026-10-24",
-   "kind": "security",
-   "audience": "admin",
-   "de": {
-    "title": "Images werden auf Schwachstellen geprüft",
-    "text": "Jede neue Version wird vor dem Veröffentlichen mit Trivy auf bekannte Schwachstellen geprüft. Hat ein Baustein eine schwere Lücke, für die es schon eine Korrektur gibt, wird die Version nicht ausgeliefert – Ihr Server behält die geprüfte. Zusätzlich wird die aktuelle Version jede Woche neu geprüft."
-   },
-   "en": {
-    "title": "Images are checked for vulnerabilities",
-    "text": "Every new version is checked for known vulnerabilities with Trivy before it is published. If a component has a serious vulnerability that already has a fix, the version is not released – your server keeps the checked one. The current version is also re-checked every week."
-   }
-  },
-  {
-   "version": "1.9.2",
-   "date": "2026-10-24",
-   "kind": "security",
-   "audience": "admin",
-   "de": {
-    "title": "Gründlich geprüft",
-    "text": "Nach einer Code-Prüfung sind mehrere Schwachstellen behoben: Gruppen, deren Verwalter sonst alles verwalten würde, lassen sich nicht mehr löschen; ein kurz nicht erreichbares AD sperrt niemanden mehr aus; Benutzer mit offenen Ausleihen werden nie gelöscht; Erinnerungsmails werden bei Fehlern nachgeholt."
-   },
-   "en": {
-    "title": "Thoroughly reviewed",
-    "text": "A code review fixed several weak spots: groups whose manager would otherwise manage everything can no longer be deleted; a briefly unreachable AD no longer locks anyone out; users with open loans are never deleted; reminder mails are retried after errors."
-   }
-  },
-  {
-   "version": "1.9.2",
-   "date": "2026-10-24",
-   "kind": "fix",
-   "audience": "all",
-   "de": {
-    "title": "Kleine Korrekturen",
-    "text": "Doppelte Rückgaben werden nur einmal gebucht, die Theke findet Nummern mit Umlauten, auf dem Handy scrollt nichts mehr zur Seite, und Fehlermeldungen bleiben stehen, bis Sie sie lesen."
-   },
-   "en": {
-    "title": "Small fixes",
-    "text": "Double returns are booked only once, the desk finds numbers with umlauts, nothing scrolls sideways on phones any more, and error messages stay until you have read them."
-   }
-  },
-  {
-   "version": "1.9.1",
-   "date": "2026-10-24",
-   "kind": "feature",
-   "audience": "admin",
-   "de": {
-    "title": "Neue Versionen kommen von selbst",
-    "text": "Neue Versionen werden auf GitHub gebaut, sobald sie hochgeladen sind – ohne Tag von Hand. Folgt der Server latest (./update.sh --pull oder ein Update-Tool), kommen sie ohne weiteren Schritt an. Vor jedem Update legt AssetLotse weiterhin selbst eine Sicherung an."
-   },
-   "en": {
-    "title": "New versions arrive by themselves",
-    "text": "New versions are built on GitHub as soon as they are pushed – no manual tag needed. If the server follows latest (./update.sh --pull or an update tool), they arrive without any further step. AssetLotse still makes a backup itself before every update."
-   }
-  },
-  {
-   "version": "1.9.0",
-   "date": "2026-10-24",
-   "kind": "feature",
-   "audience": "all",
-   "de": {
-    "title": "Neuigkeiten in AssetLotse",
-    "text": "Unten links neben der Versionsnummer zeigt ein kleiner Punkt, wenn es Neues gibt. Hier steht dann kurz, was sich geändert hat – Neuerungen, Sicherheitsupdates und Korrekturen."
-   },
-   "en": {
-    "title": "What's new in AssetLotse",
-    "text": "A small dot next to the version number at the bottom left shows when there is something new. This page then briefly explains what has changed – new features, security updates and fixes."
-   }
-  },
-  {
-   "version": "1.8.2",
-   "date": "2026-10-23",
-   "kind": "feature",
-   "audience": "all",
-   "de": {
-    "title": "Handbuch auch auf Englisch",
-    "text": "In der englischen Oberfläche verlinkt die Hilfe jetzt ein englisches Handbuch (PDF) mit Bildschirmfotos der englischen Oberfläche."
-   },
-   "en": {
-    "title": "Manual in English",
-    "text": "In the English interface, the help now links an English manual (PDF) with screenshots of the English interface."
-   }
-  },
-  {
-   "version": "1.8.0",
-   "date": "2026-10-23",
-   "kind": "feature",
-   "audience": "admin",
-   "de": {
-    "title": "Sicherung vor jedem Update – automatisch",
-    "text": "Startet eine neue Version zum ersten Mal, legt AssetLotse vor jeder Änderung an der Datenbank selbst eine Sicherung an (…-vor-update.db). Updates lassen sich damit auch mit einem Update-Tool einspielen, nicht nur mit ./update.sh --pull."
-   },
-   "en": {
-    "title": "Backup before every update – automatically",
-    "text": "When a new version starts for the first time, AssetLotse makes a backup before any change to the database (…-vor-update.db). Updates can therefore also be installed with an update tool, not only with ./update.sh --pull."
-   }
-  },
-  {
-   "version": "1.7.0",
-   "date": "2026-10-23",
-   "kind": "feature",
-   "audience": "admin",
-   "de": {
-    "title": "Fertige Images statt Bauen auf dem Server",
-    "text": "Neue Versionen werden auf GitHub gebaut. Auf dem Server genügt ./update.sh --pull – das sichert, lädt das Image und startet neu, in Sekunden statt Minuten."
-   },
-   "en": {
-    "title": "Ready-made images instead of building on the server",
-    "text": "New versions are built on GitHub. On the server, ./update.sh --pull is enough – it backs up, pulls the image and restarts, in seconds instead of minutes."
-   }
-  },
-  {
-   "version": "1.6.2",
-   "date": "2026-10-23",
-   "kind": "security",
-   "audience": "manager",
-   "de": {
-    "title": "BitLocker-Schlüssel nur mit zweitem Faktor",
-    "text": "Wer die Zwei-Faktor-Anmeldung eingerichtet hat, muss den zweiten Faktor in der laufenden Sitzung bestätigt haben, um vertrauliche Angaben anzuzeigen oder zu ändern – auch im internen Netz, wo zum Anmelden das Passwort reicht."
-   },
-   "en": {
-    "title": "BitLocker keys only with a second factor",
-    "text": "If you have set up two-factor sign-in, you must have confirmed the second factor in the current session to show or change confidential details – even on the internal network, where the password is enough to sign in."
-   }
-  },
-  {
-   "version": "1.6.2",
-   "date": "2026-10-23",
-   "kind": "security",
-   "audience": "admin",
-   "de": {
-    "title": "Sicherheitsprüfung abgeschlossen",
-    "text": "Eine vollständige Prüfung fand nichts Kritisches; mehrere kleinere Punkte sind behoben: Links in E-Mails nur noch aus der eingetragenen Adresse, Ersteinrichtung nur aus dem internen Netz, keine Zwischenspeicherung angemeldeter Seiten, gebremste Registrierung, aktualisierte Bibliotheken (u. a. Pillow) und ein strengerer Container. Bitte unter Administration → E-Mail prüfen, ob die Adresse von AssetLotse eingetragen ist."
-   },
-   "en": {
-    "title": "Security review completed",
-    "text": "A full review found nothing critical; several smaller points are fixed: links in emails only from the configured address, initial setup only from the internal network, no caching of signed-in pages, throttled registration, updated libraries (including Pillow) and a stricter container. Please check under Administration → Email that the address of AssetLotse is filled in."
-   }
-  },
-  {
-   "version": "1.6.0",
-   "date": "2026-10-23",
-   "kind": "feature",
-   "audience": "manager",
-   "de": {
-    "title": "Personen an der Theke sofort finden",
-    "text": "Mit Active Directory findet die Ausgabetheke Personen schon beim Tippen – auch solche, die sich noch nie angemeldet haben. AssetLotse hält dafür die AD-Konten im Hintergrund aktuell."
-   },
-   "en": {
-    "title": "Find people at the desk instantly",
-    "text": "With Active Directory, the issue desk finds people as you type – including people who have never signed in. AssetLotse keeps the AD accounts up to date in the background for this."
-   }
-  },
-  {
-   "version": "1.5.0",
-   "date": "2026-10-22",
-   "kind": "feature",
-   "audience": "manager",
-   "de": {
-    "title": "Vorschläge beim Tippen",
-    "text": "Die Suche oben, die Ausgabetheke und das Feld Inventarnummer zeigen schon beim Tippen passende Treffer. Doppelte Inventar- und Seriennummern werden abgelehnt."
-   },
-   "en": {
-    "title": "Suggestions as you type",
-    "text": "The search at the top, the issue desk and the inventory number field show matches as you type. Duplicate inventory and serial numbers are rejected."
-   }
-  }
- ]
+  "_info": "Neuigkeiten in der App (Seite /neuigkeiten). Pro Version kurze Einträge für die Menschen, die AssetLotse benutzen – nicht das technische CHANGELOG. kind: feature | security | fix. audience: all | manager | admin (wer es sieht; Admins sehen alles). Neueste zuerst.",
+  "entries": [
+    {
+      "version": "2.12.0",
+      "date": "2026-12-01",
+      "kind": "feature",
+      "audience": "manager",
+      "de": {
+        "title": "Mehrfachauswahl im Bestand",
+        "text": "In der Listenansicht des Bestands setzen Sie jetzt Haken vor die Gegenstände – einzeln, mit Umschalt+Klick einen ganzen Bereich oder alle auf der Seite. Unten erscheint eine Leiste: Etiketten nur für die ausgewählten Gegenstände drucken oder Bezeichnung, Hersteller, Modell, Kategorie, Gruppe und Standort für alle auf einmal ändern. Die Haken bleiben erhalten, auch wenn Sie aus Versehen einen Gegenstand öffnen oder die Seite wechseln – nur „Auswahl aufheben“ entfernt sie."
+      },
+      "en": {
+        "title": "Multiple selection in the inventory",
+        "text": "In the list view of the inventory you can now tick items – one by one, a whole range with Shift+click, or all on the page. A bar appears at the bottom: print labels for just the ticked items, or change name, manufacturer, model, category, group and location for all of them at once. The ticks stay when you open an item by mistake or move to another page – only “Clear selection” removes them."
+      }
+    },
+    {
+      "version": "2.11.0",
+      "date": "2026-12-01",
+      "kind": "feature",
+      "audience": "manager",
+      "de": {
+        "title": "Etiketten kommen richtig aus dem Drucker",
+        "text": "„Drucken“ im Etikettendialog öffnet jetzt eine Druckseite, und der Druckdialog erscheint von selbst. Sie beginnt im Hochformat – so erwartet es der Brother-QL-Treiber –, das Etikett kommt also ohne Umstellen in voller Größe heraus. Den Etikettendrucker wählen Sie einmal, der Browser merkt ihn sich. Das PDF gibt es dort weiterhin zum Herunterladen."
+      },
+      "en": {
+        "title": "Labels come out of the printer right",
+        "text": "“Print” in the label dialog now opens a print page, and the print dialog appears by itself. It starts in portrait – what the Brother QL driver expects – so the label comes out full size without adjusting anything. Choose the label printer once; the browser remembers it. The PDF is still available there as a download."
+      }
+    },
+    {
+      "version": "2.10.2",
+      "date": "2026-11-28",
+      "kind": "feature",
+      "audience": "admin",
+      "de": {
+        "title": "Projektseite auf GitHub jetzt englisch",
+        "text": "Die Beschreibung auf GitHub erscheint jetzt zuerst auf Englisch; die deutsche Fassung ist dort weiterhin verlinkt. Am Programm selbst ändert sich nichts."
+      },
+      "en": {
+        "title": "Project page on GitHub now in English",
+        "text": "The description on GitHub now appears in English first; the German version is still linked there. The program itself is unchanged."
+      }
+    },
+    {
+      "version": "2.10.1",
+      "date": "2026-11-25",
+      "kind": "feature",
+      "audience": "admin",
+      "de": {
+        "title": "Sicherungen von Hand kosten keine Tage mehr",
+        "text": "Die eingestellte Anzahl unter Datensicherung zählt jetzt nur noch die täglichen Sicherungen – 10 heißt also wirklich 10 Tage. Von den Sicherungen von Hand und vor einer Wiederherstellung bleiben zusätzlich die neuesten 5, von denen vor einem Update die neuesten 3, jeweils höchstens 30 Tage. Die neueste Sicherung wird nie automatisch gelöscht. Ist die automatische Sicherung abgeschaltet, gilt die Anzahl für die Sicherungen von Hand."
+      },
+      "en": {
+        "title": "Manual backups no longer cost days",
+        "text": "The number set under Backup now counts the daily backups only – so 10 really means 10 days. In addition, the newest 5 manual and before-restore backups and the newest 3 before-update backups are kept, each for at most 30 days. The newest backup is never deleted automatically. With automatic backups switched off, the number applies to the manual backups."
+      }
+    },
+    {
+      "version": "2.10.0",
+      "date": "2026-11-24",
+      "kind": "security",
+      "audience": "all",
+      "de": {
+        "title": "Abmelden wirkt jetzt sofort überall",
+        "text": "Anmeldungen werden jetzt auf dem Server geführt: Wer sich abmeldet, das Passwort ändert oder „auf allen anderen Geräten abmelden“ wählt, beendet die Anmeldung wirklich – auch eine Kopie aus dem Browser gilt danach nicht mehr. Deshalb müssen sich nach diesem Update alle einmal neu anmelden. Unter Profil → Sicherheit sehen Sie, ob Sie noch woanders angemeldet sind."
+      },
+      "en": {
+        "title": "Signing out now takes effect everywhere at once",
+        "text": "Sign-ins are now kept on the server: signing out, changing the password or choosing “sign out on all other devices” really ends the sign-in – even a copy from the browser no longer works afterwards. That is why everyone has to sign in once more after this update. Profile → Security shows whether you are still signed in elsewhere."
+      }
+    },
+    {
+      "version": "2.10.0",
+      "date": "2026-11-24",
+      "kind": "feature",
+      "audience": "all",
+      "de": {
+        "title": "Sprache, Formulare und Handbuch",
+        "text": "Im Profil sehen Sie jetzt, welche Sprache für Sie gespeichert ist, und können zum Standard der Einrichtung zurückkehren; die Sprache des Browsers zählt nicht mehr. Formulare lassen sich nicht mehr versehentlich doppelt absenden, und das Ausfüllen eines Formulars zählt als Aktivität für die automatische Abmeldung. Das Handbuch (PDF) ist auf dem neuesten Stand."
+      },
+      "en": {
+        "title": "Language, forms and manual",
+        "text": "Your profile now shows which language is saved for you and lets you go back to your organisation's default; the browser language no longer counts. Forms can no longer be sent twice by accident, and filling in a form counts as activity for the automatic sign-out. The manual (PDF) is up to date."
+      }
+    },
+    {
+      "version": "2.10.0",
+      "date": "2026-11-24",
+      "kind": "feature",
+      "audience": "manager",
+      "de": {
+        "title": "Etiketten für eine Auswahl",
+        "text": "Der Druckdialog zeigt, wie viele Gegenstände die Auswahl hat und wie viele Etiketten es insgesamt werden – und sagt rechtzeitig, wenn es mehr als 500 wären."
+      },
+      "en": {
+        "title": "Labels for a selection",
+        "text": "The print dialog shows how many items the selection has and how many labels that makes in total – and tells you in time if it would be more than 500."
+      }
+    },
+    {
+      "version": "2.10.0",
+      "date": "2026-11-24",
+      "kind": "feature",
+      "audience": "admin",
+      "de": {
+        "title": "Update-Hinweis, Diagnose und Einstellungen",
+        "text": "Der Hinweis auf eine neue Version ist jetzt eine kurze Zeile; Befehle und Änderungen stehen auf der Diagnose-Seite. Jede Auffälligkeit dort verlinkt die passende Seite, Fehler der Update-Prüfung sind übersetzt. Die Einstellungen markieren Reiter mit ungespeicherten Änderungen und fragen vor dem Verlassen; unter Allgemein steht, wie viele Konten eine eigene Sprache gewählt haben. Sicherungen vor einem Update bleiben höchstens 30 Tage zusätzlich erhalten."
+      },
+      "en": {
+        "title": "Update notice, diagnostics and settings",
+        "text": "The notice about a new version is now one short line; commands and release notes are on the diagnostics page. Every finding there links to the matching page, and errors of the update check are translated. The settings mark tabs with unsaved changes and ask before leaving; General shows how many accounts have chosen their own language. Backups before an update are kept at most 30 days in addition."
+      }
+    },
+    {
+      "version": "2.9.1",
+      "date": "2026-11-24",
+      "kind": "security",
+      "audience": "all",
+      "de": {
+        "title": "Code-Audit: Korrekturen",
+        "text": "Passkeys von Active-Directory-Konten werden nur noch angenommen, wenn die AD-Kennung des Kontos passt. Die HTTPS-Umstellung hinter dem Reverse-Proxy kann nicht mehr von einem beliebigen Rechner im Netz für alle ausgelöst werden. Das Diagnosepaket ersetzt Namen im Protokoll jetzt vollständig. Außerdem: Der Update-Hinweis funktioniert auch nach dem monatlichen Sicherheitsupdate, die Fußzeile der Etiketten folgt wieder dem Namen der Einrichtung, E-Mails beginnen mit „Guten Tag“, und einige Meldungen sagen jetzt, was zu tun ist."
+      },
+      "en": {
+        "title": "Code audit: fixes",
+        "text": "Passkeys of Active Directory accounts are only accepted when the account's AD identifier matches. Switching to HTTPS behind the reverse proxy can no longer be triggered for everyone by any computer on the network. The diagnostic package now replaces names in the log completely. Also: the update notice works after the monthly security update too, the label footer follows the organization name again, and several messages now say what to do."
+      }
+    },
+    {
+      "version": "2.9.0",
+      "date": "2026-11-20",
+      "kind": "feature",
+      "audience": "admin",
+      "de": {
+        "title": "Hinweis auf neue Versionen",
+        "text": "AssetLotse fragt jetzt einmal am Tag bei GitHub nach, ob es eine neue Version gibt, und zeigt Administratoren dann oben einen Hinweis – praktisch, wenn der Container nicht automatisch aktualisiert wird. Über die Installation wird nichts gesendet. Den Stand und „Jetzt prüfen“ finden Sie unter Administration → Diagnose, abschalten lässt es sich unter Einstellungen → Allgemein."
+      },
+      "en": {
+        "title": "Notice of new versions",
+        "text": "Once a day AssetLotse now asks GitHub whether there is a new version and then shows administrators a notice at the top – handy if the container is not updated automatically. Nothing about the installation is sent. The state and “Check now” are under Administration → Diagnostics; switch it off under Settings → General."
+      }
+    },
+    {
+      "version": "2.8.1",
+      "date": "2026-11-19",
+      "kind": "fix",
+      "audience": "all",
+      "de": {
+        "title": "Passkey-Anmeldung am Handy zuverlässiger",
+        "text": "Füllt der Passwort-Manager am Handy gleichzeitig Benutzername und Kennwort aus, während Sie den Passkey bestätigen, gewinnt jetzt der Passkey – es folgt keine Nachfrage nach dem zweiten Faktor mehr. Fragt AssetLotse nach dem Kennwort doch nach dem zweiten Faktor, bestätigen Sie dort einfach „Mit Passkey“."
+      },
+      "en": {
+        "title": "More reliable passkey sign-in on phones",
+        "text": "If the password manager on your phone fills in user name and password while you confirm the passkey, the passkey now wins – no request for the second factor follows. If AssetLotse does ask for the second factor after the password, simply choose “Confirm with passkey” there."
+      }
+    },
+    {
+      "version": "2.8.0",
+      "date": "2026-11-19",
+      "kind": "feature",
+      "audience": "manager",
+      "de": {
+        "title": "Fußzeile auf Etiketten",
+        "text": "Beim Etikettendruck öffnet sich jetzt ein kleiner Dialog: Dort legen Sie die Fußzeile fest – z. B. Firma und Telefonnummer der IT – und wie viele Etiketten Sie brauchen. Administratoren hinterlegen die Fußzeile für alle unter Einstellungen → Bestand & Ausgabe → Etiketten."
+      },
+      "en": {
+        "title": "Footer on labels",
+        "text": "Printing labels now opens a small dialog: set the footer there – e.g. company and IT phone number – and how many labels you need. Administrators set the footer for everyone under Settings → Inventory & issuing → Labels."
+      }
+    },
+    {
+      "version": "2.7.1",
+      "date": "2026-11-18",
+      "kind": "feature",
+      "audience": "admin",
+      "de": {
+        "title": "Aussagekräftigeres Protokoll",
+        "text": "Der stündliche Abgleich mit dem Active Directory schreibt nur noch dann eine Zeile ins Protokoll, wenn sich etwas geändert hat. Das Protokoll – und damit das Diagnosepaket – reicht so deutlich weiter zurück."
+      },
+      "en": {
+        "title": "More meaningful log",
+        "text": "The hourly Active Directory sync now only writes a line to the log when something changed. The log – and with it the diagnostic package – now reaches back much further."
+      }
+    },
+    {
+      "version": "2.7.0",
+      "date": "2026-11-15",
+      "kind": "feature",
+      "audience": "admin",
+      "de": {
+        "title": "Diagnose und Diagnosepaket",
+        "text": "Unter Administration → Diagnose prüft AssetLotse die Installation und zeigt Auffälligkeiten an. „Diagnosepaket herunterladen“ erzeugt eine anonymisierte ZIP-Datei mit Version, Zustand, Einstellungen und Protokoll – zum Weitergeben, wenn Sie Hilfe brauchen. Namen, Adressen und Geheimnisse sind nicht enthalten."
+      },
+      "en": {
+        "title": "Diagnostics and diagnostic package",
+        "text": "Under Administration → Diagnostics AssetLotse checks the installation and shows findings. “Download diagnostic package” creates an anonymized ZIP file with version, state, settings and log – to pass on when you need help. Names, addresses and secrets are not included."
+      }
+    },
+    {
+      "version": "2.6.1",
+      "date": "2026-11-14",
+      "kind": "feature",
+      "audience": "all",
+      "de": {
+        "title": "Hinweis auf Passkeys am Handy",
+        "text": "Melden Sie sich auf Handy oder Tablet mit Passwort an und haben dort noch keinen Passkey, weist AssetLotse Sie einmal darauf hin. „Jetzt einrichten“ führt direkt zum Anlegen, „Nicht mehr anzeigen“ blendet den Hinweis dauerhaft aus."
+      },
+      "en": {
+        "title": "Passkey hint on phones",
+        "text": "If you sign in with your password on a phone or tablet and have no passkey there yet, AssetLotse points this out once. “Set up now” takes you straight to creating one, “Don't show again” hides the hint for good."
+      }
+    },
+    {
+      "version": "2.6.0",
+      "date": "2026-11-14",
+      "kind": "feature",
+      "audience": "all",
+      "de": {
+        "title": "Anmelden mit Passkey",
+        "text": "Sie können sich jetzt mit Face ID, Fingerabdruck oder Geräte-PIN anmelden – ohne Benutzername und Passwort, z. B. auf dem iPhone. Legen Sie dazu auf dem Gerät unter Sicherheit einen Passkey an und tippen Sie danach auf der Anmeldeseite auf „Mit Passkey anmelden“. Funktioniert nur über HTTPS."
+      },
+      "en": {
+        "title": "Sign in with a passkey",
+        "text": "You can now sign in with Face ID, fingerprint or the device PIN – without username and password, e.g. on an iPhone. Create a passkey under Security on that device, then tap “Sign in with a passkey” on the sign-in page. Only works over HTTPS."
+      }
+    },
+    {
+      "version": "2.6.0",
+      "date": "2026-11-14",
+      "kind": "feature",
+      "audience": "admin",
+      "de": {
+        "title": "Passkeys und Active Directory",
+        "text": "Konten aus dem Active Directory können Passkeys nur nutzen, wenn das Dienstkonto eingerichtet ist: Bei jeder Passkey-Anmeldung prüft AssetLotse im AD, ob das Konto noch aktiv ist, und gleicht Rolle und Gruppen ab. Abschalten lässt sich die Passkey-Anmeldung unter Einstellungen → Sicherheit."
+      },
+      "en": {
+        "title": "Passkeys and Active Directory",
+        "text": "Active Directory accounts can only use passkeys when the service account is configured: at every passkey sign-in AssetLotse checks in AD that the account is still active and synchronizes role and groups. Passkey sign-in can be switched off under Settings → Security."
+      }
+    },
+    {
+      "version": "2.5.3",
+      "date": "2026-11-13",
+      "kind": "feature",
+      "audience": "admin",
+      "de": {
+        "title": "Kaffee-Hinweis neu gestaltet",
+        "text": "Der Hinweis „Einen Kaffee spendieren“ steht jetzt als Leiste unten auf der Übersicht und der Info-Seite statt in der Seitenleiste. Sehen können ihn weiterhin nur Administratoren."
+      },
+      "en": {
+        "title": "Coffee note redesigned",
+        "text": "The “Buy me a coffee” note is now a bar at the bottom of the dashboard and the Info page instead of in the sidebar. As before, only administrators see it."
+      }
+    },
+    {
+      "version": "2.5.2",
+      "date": "2026-11-12",
+      "kind": "feature",
+      "audience": "admin",
+      "de": {
+        "title": "Einstellungen nach Themen geordnet",
+        "text": "Die Einstellungen sind jetzt in fünf Reiter gegliedert: Allgemein, Bestand & Ausgabe, Konten, Sicherheit und Datenschutz. Das interne Netz hat einen eigenen Abschnitt unter Sicherheit. Gespeichert wird weiterhin alles mit einem Klick."
+      },
+      "en": {
+        "title": "Settings sorted by topic",
+        "text": "The settings are now divided into five tabs: General, Inventory & issuing, Accounts, Security and Privacy. The internal network has a section of its own under Security. Everything is still saved with one click."
+      }
+    },
+    {
+      "version": "2.5.1",
+      "date": "2026-11-09",
+      "kind": "feature",
+      "audience": "admin",
+      "de": {
+        "title": "Notfallbefehle, falls Sie sich aussperren",
+        "text": "Neue Befehle auf dem Server: make-admin gibt einem Konto die Admin-Rolle zurück, unlock hebt die Anmeldesperre sofort auf, list-admins zeigt alle Admin-Konten. Was in welchem Fall hilft, steht in der Hilfe unter „Wartung“."
+      },
+      "en": {
+        "title": "Emergency commands if you lock yourself out",
+        "text": "New commands on the server: make-admin gives an account the admin role back, unlock lifts the sign-in lockout right away, list-admins shows all admin accounts. What helps in which case is in the help under “Maintenance”."
+      }
+    },
+    {
+      "version": "2.5.0",
+      "date": "2026-11-09",
+      "kind": "security",
+      "audience": "admin",
+      "de": {
+        "title": "Strengere Sicherheitsrichtlinie",
+        "text": "Die Seiten kommen jetzt ganz ohne eingebettete Styles aus. Der Browser lässt deshalb nur noch Stylesheets vom eigenen Server zu – damit verschwindet auch der letzte mittlere Fund aus Sicherheitsscans wie OWASP ZAP. Optisch ändert sich nichts."
+      },
+      "en": {
+        "title": "Stricter security policy",
+        "text": "The pages now do without any embedded styles. The browser therefore only accepts stylesheets from your own server – which also removes the last medium finding of security scans such as OWASP ZAP. Nothing changes visually."
+      }
+    },
+    {
+      "version": "2.5.0",
+      "date": "2026-11-09",
+      "kind": "feature",
+      "audience": "admin",
+      "de": {
+        "title": "Sicherheitsupdates am Patchday",
+        "text": "Sicherheitsupdates des Images erscheinen jetzt einmal im Monat am Patchday, dem zweiten Dienstag – am selben Tag wie bei Microsoft und in allen anderen Programmen. Dringende Korrekturen können weiterhin jederzeit dazwischen kommen."
+      },
+      "en": {
+        "title": "Security updates on patch day",
+        "text": "Security updates of the image now appear once a month on patch day, the second Tuesday – the same day as Microsoft's and in all other programs. Urgent fixes can still come in between at any time."
+      }
+    },
+    {
+      "version": "2.4.2",
+      "date": "2026-11-08",
+      "kind": "fix",
+      "audience": "admin",
+      "de": {
+        "title": "HTTPS passt sich dem Reverse-Proxy an",
+        "text": "Die Umleitung auf HTTPS funktioniert jetzt genauso wie in Catalytix und Helfi.Space: AssetLotse leitet erst um, wenn die Adresse einmal per HTTPS erreicht wurde, und sendet HSTS nur, wenn der Proxy das nicht selbst übernimmt (z. B. Synology). Mit Nginx Proxy Manager („Force SSL“) entsteht kein doppelter HSTS-Header mehr."
+      },
+      "en": {
+        "title": "HTTPS adapts to the reverse proxy",
+        "text": "The redirect to HTTPS now works exactly as in Catalytix and Helfi.Space: AssetLotse only redirects once the address has been reached over HTTPS, and sends HSTS only if the proxy does not do so itself (e.g. Synology). With Nginx Proxy Manager (“Force SSL”) there is no duplicate HSTS header any more."
+      }
+    },
+    {
+      "version": "2.4.1",
+      "date": "2026-11-08",
+      "kind": "fix",
+      "audience": "admin",
+      "de": {
+        "title": "Sicherheitsupdates zuverlässiger",
+        "text": "Neue Paketversionen werden nur noch aus einem vollständig bereitgestellten Debian-Stand übernommen. Hat Debian gerade erst etwas veröffentlicht, scheitert das automatische Sicherheitsupdate dadurch nicht mehr. Am Programm und am Server ändert sich nichts."
+      },
+      "en": {
+        "title": "More reliable security updates",
+        "text": "New package versions are only taken from a Debian state that is completely available. If Debian has only just published something, the automatic security update no longer fails because of it. Nothing changes in the program or on the server."
+      }
+    },
+    {
+      "version": "2.4.0",
+      "date": "2026-11-08",
+      "kind": "security",
+      "audience": "admin",
+      "de": {
+        "title": "HTTPS wird erzwungen",
+        "text": "Kommt jemand über den Reverse-Proxy per http:// auf AssetLotse, wird er jetzt automatisch auf https:// umgeleitet, und der Browser merkt sich ein Jahr lang, nur noch HTTPS zu nutzen (HSTS). Der direkte Zugriff über http://IP:9343 im LAN bleibt unverändert."
+      },
+      "en": {
+        "title": "HTTPS is enforced",
+        "text": "Anyone who reaches AssetLotse via the reverse proxy over http:// is now redirected to https:// automatically, and the browser remembers for a year to use HTTPS only (HSTS). Direct access via http://IP:9343 on the LAN is unchanged."
+      }
+    },
+    {
+      "version": "2.3.0",
+      "date": "2026-11-06",
+      "kind": "feature",
+      "audience": "all",
+      "de": {
+        "title": "Förmliche Anrede",
+        "text": "AssetLotse spricht Sie jetzt durchgehend mit „Sie“ an – in der Oberfläche, in E-Mails und in der Hilfe."
+      },
+      "en": {
+        "title": "Formal address in German",
+        "text": "The German interface now addresses people formally (“Sie”) throughout – in the interface, in e-mails and in the help. The English texts are unchanged."
+      }
+    },
+    {
+      "version": "2.2.1",
+      "date": "2026-11-06",
+      "kind": "fix",
+      "audience": "admin",
+      "de": {
+        "title": "Robusterer Bau des Images",
+        "text": "Antwortet der Debian-Paketserver kurz nicht, versucht der Bau neuer Versionen es jetzt mehrmals und nennt sonst den wahren Grund. Am Programm und am Server ändert sich nichts."
+      },
+      "en": {
+        "title": "More robust image build",
+        "text": "If the Debian package server does not answer for a moment, building new versions now tries several times and otherwise names the real cause. Nothing changes in the program or on the server."
+      }
+    },
+    {
+      "version": "2.2.0",
+      "date": "2026-11-06",
+      "kind": "security",
+      "audience": "all",
+      "de": {
+        "title": "Automatische Abmeldung",
+        "text": "Wer längere Zeit nichts in AssetLotse tut, wird automatisch abgemeldet – standardmäßig nach 12 Stunden. Kurz vorher erscheint ein Hinweis: Mit „Weiterarbeiten“ bleiben Sie angemeldet. „Angemeldet bleiben“ gilt jetzt ebenfalls nur bis zu dieser Frist."
+      },
+      "en": {
+        "title": "Automatic sign-out",
+        "text": "Anyone who does nothing in AssetLotse for a while is signed out automatically – after 12 hours by default. Shortly before, a notice appears: “Continue working” keeps you signed in. “Stay signed in” now also only lasts until this limit."
+      }
+    },
+    {
+      "version": "2.2.0",
+      "date": "2026-11-06",
+      "kind": "feature",
+      "audience": "admin",
+      "de": {
+        "title": "Frist für die automatische Abmeldung einstellen",
+        "text": "Unter Administration → Einstellungen → Automatische Abmeldung legen Sie die Frist für alle fest und auf Wunsch kürzere Fristen für Administratoren und für Zugriffe von außen. Dort lässt sich auch der Hinweis vorher abschalten und „Beim Schließen des Browsers abmelden“ einschalten."
+      },
+      "en": {
+        "title": "Set the limit for the automatic sign-out",
+        "text": "Under Administration → Settings → Automatic sign-out you set the limit for everyone and, if you like, shorter limits for administrators and for access from outside. There you can also switch off the notice beforehand and switch on “Sign out when the browser is closed”."
+      }
+    },
+    {
+      "version": "2.1.1",
+      "date": "2026-11-05",
+      "kind": "security",
+      "audience": "admin",
+      "de": {
+        "title": "Schlankeres Image",
+        "text": "Das Image enthält weniger Pakete, die AssetLotse nie benutzt hat (u. a. das Werkzeug „openssl“). Dadurch meldet die Schwachstellenprüfung seltener Funde. Am Server ist nichts zu ändern."
+      },
+      "en": {
+        "title": "Leaner image",
+        "text": "The image contains fewer packages that AssetLotse never used (among them the “openssl” tool). The vulnerability scan therefore reports findings less often. Nothing to change on the server."
+      }
+    },
+    {
+      "version": "2.1.0",
+      "date": "2026-11-04",
+      "kind": "feature",
+      "audience": "admin",
+      "de": {
+        "title": "Protokoll und Befehle auf Englisch",
+        "text": "Die Oberfläche bleibt deutsch und englisch wie bisher. Meldungen im Container-Protokoll und die Ausgaben von Befehlen wie „docker compose run --rm assetlotse backups“ sind jetzt englisch, ebenso das Änderungsprotokoll (CHANGELOG)."
+      },
+      "en": {
+        "title": "Log and commands in English",
+        "text": "The interface stays German and English as before. Messages in the container log and the output of commands such as “docker compose run --rm assetlotse backups” are now in English, as is the change log (CHANGELOG)."
+      }
+    },
+    {
+      "version": "2.0.2",
+      "date": "2026-11-04",
+      "kind": "fix",
+      "audience": "admin",
+      "de": {
+        "title": "Code-Audit: Update und Aufräumen sicherer",
+        "text": "Der Hinweis auf eine veraltete docker-compose.yml nennt wieder die Versionsnummern. „./update.sh --cleanup“ lässt eingehängte Laufwerke und alle Ordner aus, die die docker-compose.yml oder docker-compose.override.yml einbindet – auch wenn gerade kein Container existiert. „./update.sh“ merkt sich auch bei gestopptem Container die bisherige Version zum Zurückgehen. Startet eine ältere Version auf einer neueren Datenbank, wird genau die passende Sicherung genannt."
+      },
+      "en": {
+        "title": "Code audit: safer update and cleanup",
+        "text": "The notice about an outdated docker-compose.yml shows the version numbers again. “./update.sh --cleanup” leaves mounted drives alone, as well as every folder that docker-compose.yml or docker-compose.override.yml mounts – even when no container exists right now. “./update.sh” also remembers the previous version for going back when the container is stopped. If an older version starts on a newer database, exactly the matching backup is named."
+      }
+    },
+    {
+      "version": "2.0.1",
+      "date": "2026-11-01",
+      "kind": "fix",
+      "audience": "all",
+      "de": {
+        "title": "Klare Meldung bei falschem AD-Passwort",
+        "text": "Wer sich mit seinem AD-Konto und einem falschen Passwort anmeldet, sieht wieder „Benutzername oder Passwort ist falsch.“ statt „Anmeldung derzeit nicht möglich“."
+      },
+      "en": {
+        "title": "Clear message for a wrong AD password",
+        "text": "Signing in with an AD account and a wrong password shows “Incorrect username or password.” again instead of “sign-in currently not possible”."
+      }
+    },
+    {
+      "version": "2.0.0",
+      "date": "2026-10-29",
+      "kind": "feature",
+      "audience": "admin",
+      "de": {
+        "title": "Updates wie bei jedem Docker-Programm",
+        "text": "AssetLotse steckt jetzt komplett im Image: Auf dem Server liegen nur noch docker-compose.yml, .env und der Datenordner. Updates gehen mit Dockhand, Watchtower & Co. oder mit „docker compose pull && docker compose up -d“; vor jeder neuen Version sichert AssetLotse die Datenbank selbst. Eine ältere Version startet nicht auf einer neueren Datenbank, sondern nennt die Sicherung zum Zurückspielen. Neu sind auch Images für arm64. Bestehende Installationen: einmal ./update.sh --pull, danach ./update.sh --cleanup."
+      },
+      "en": {
+        "title": "Updates like any Docker program",
+        "text": "AssetLotse now lives entirely in the image: the server only holds docker-compose.yml, .env and the data folder. Update with Dockhand, Watchtower and similar or with “docker compose pull && docker compose up -d”; before every new version AssetLotse backs up the database itself. An older version does not start on a newer database but names the backup to restore. There are also images for arm64 now. Existing installations: once ./update.sh --pull, then ./update.sh --cleanup."
+      }
+    },
+    {
+      "version": "1.12.0",
+      "date": "2026-10-28",
+      "kind": "fix",
+      "audience": "all",
+      "de": {
+        "title": "Kleinere Verbesserungen",
+        "text": "Geräte aus Gruppen mit „Kein Verleih“ zählen nicht mehr als „verfügbar“ und lassen sich nicht selbst verlängern. Eine geänderte E-Mail-Adresse wird im Profil als „wartet auf Bestätigung“ angezeigt; ältere Bestätigungslinks verfallen dabei. Hinweise oben auf der Seite verschwinden nach einer Weile von selbst."
+      },
+      "en": {
+        "title": "Smaller improvements",
+        "text": "Items in groups with “No lending” no longer count as “available” and cannot be extended by the borrower. A changed e-mail address is shown in your profile as “waiting for confirmation”; older confirmation links stop working. Notices at the top of the page now fade out after a while."
+      }
+    },
+    {
+      "version": "1.12.0",
+      "date": "2026-10-28",
+      "kind": "security",
+      "audience": "admin",
+      "de": {
+        "title": "Verwalter und Ersteinrichtung genauer",
+        "text": "Wer den gesamten Bestand verwaltet, ist jetzt ein eigener Haken beim Benutzer („Verwaltet den gesamten Bestand“). Verliert ein Verwalter seine letzte Gruppe – etwa durch den AD-Abgleich –, verwaltet er nichts mehr statt alles. Bestehende Verwalter ohne Gruppe bekamen den Haken beim Update automatisch. Die Ersteinrichtung ist nur noch direkt aus dem internen Netz möglich, nicht über einen Proxy. Das Image enthält kein apt mehr."
+      },
+      "en": {
+        "title": "Managers and first setup tightened",
+        "text": "Managing the whole inventory is now its own checkbox on the user (“Manages the whole inventory”). If a manager loses their last group – for example through the AD sync – they manage nothing instead of everything. Existing managers without a group got the checkbox automatically during the update. First setup only works directly from the internal network, not through a proxy. The image no longer contains apt."
+      }
+    },
+    {
+      "version": "1.11.0",
+      "date": "2026-10-27",
+      "kind": "feature",
+      "audience": "manager",
+      "de": {
+        "title": "Schneller ausgeben und erfassen",
+        "text": "Freie Gegenstände lassen sich direkt aus der Bestandsliste ausgeben – Person wählen, bestätigen. Beim Erfassen schlägt AssetLotse Bezeichnung, Hersteller und Modell aus dem Bestand vor und füllt passende Felder aus; „Ähnlichen anlegen“ übernimmt jetzt auch das Foto. Steht eine Nummer versehentlich bei einem anderen Gerät, lässt sie sich in einem Schritt dorthin übernehmen, wo sie hingehört."
+      },
+      "en": {
+        "title": "Faster issuing and adding",
+        "text": "Free items can be issued straight from the inventory list – pick the person, confirm. When adding items, AssetLotse suggests name, manufacturer and model from the inventory and fills in matching fields; “Add similar” now also copies the photo. If a number is on another device by mistake, it can be moved to the right one in a single step."
+      }
+    },
+    {
+      "version": "1.11.0",
+      "date": "2026-10-27",
+      "kind": "feature",
+      "audience": "admin",
+      "de": {
+        "title": "Gruppen ohne Verleih",
+        "text": "Neu in der Gruppe: „Kein Verleih“. Gegenstände solcher Gruppen werden nie ausgegeben und an der Theke gar nicht erst angeboten."
+      },
+      "en": {
+        "title": "Groups without lending",
+        "text": "New in groups: “No lending”. Items of such groups are never issued and not even offered at the desk."
+      }
+    },
+    {
+      "version": "1.11.0",
+      "date": "2026-10-27",
+      "kind": "feature",
+      "audience": "all",
+      "de": {
+        "title": "Eigene Angaben ändern",
+        "text": "Konten ohne Active Directory ändern Name und E-Mail-Adresse jetzt selbst unter Mein Profil → Meine Angaben."
+      },
+      "en": {
+        "title": "Change your own details",
+        "text": "Accounts without Active Directory now change their name and email address themselves under My profile → My details."
+      }
+    },
+    {
+      "version": "1.10.2",
+      "date": "2026-10-25",
+      "kind": "fix",
+      "audience": "admin",
+      "de": {
+        "title": "Hauptzweig heißt main",
+        "text": "Auf GitHub heißt der Hauptzweig jetzt main. Neue Versionen und Sicherheitsupdates werden nur von dort veröffentlicht."
+      },
+      "en": {
+        "title": "Main branch is called main",
+        "text": "On GitHub the main branch is now called main. New versions and security updates are only published from there."
+      }
+    },
+    {
+      "version": "1.10.1",
+      "date": "2026-10-25",
+      "kind": "feature",
+      "audience": "admin",
+      "de": {
+        "title": "Versionen auf GitHub nachlesen",
+        "text": "Jede neue Version und jedes Sicherheitsupdate erscheint jetzt auch unter Releases auf GitHub – mit der Liste der Änderungen."
+      },
+      "en": {
+        "title": "Versions listed on GitHub",
+        "text": "Every new version and every security update now also appears under Releases on GitHub – with the list of changes."
+      }
+    },
+    {
+      "version": "1.10.0",
+      "date": "2026-10-25",
+      "kind": "security",
+      "audience": "admin",
+      "de": {
+        "title": "Sicherheitsupdates mit eigener Nummer",
+        "text": "Alle Bausteine des Programms sind jetzt auf exakte Versionen festgelegt. Jede Woche werden sie innerhalb ihrer Reihe aktualisiert, getestet und geprüft und – nur wenn alles besteht – als Sicherheitsupdate mit eigener Nummer veröffentlicht (z. B. 1.10.0-s1: gleiches Programm, neue Pakete). Das veröffentlichte Programm wird außerdem täglich auf neu bekannte Schwachstellen geprüft."
+      },
+      "en": {
+        "title": "Security updates with their own number",
+        "text": "All components of the program are now pinned to exact versions. Every week they are updated within their line, tested and scanned and – only if everything passes – published as a security update with its own number (e.g. 1.10.0-s1: same program, new packages). The published program is also scanned every day for newly known vulnerabilities."
+      }
+    },
+    {
+      "version": "1.9.5",
+      "date": "2026-10-24",
+      "kind": "security",
+      "audience": "admin",
+      "de": {
+        "title": "Alle Bausteine bleiben aktuell",
+        "text": "Der wöchentliche Neubau aktualisiert jetzt neben Betriebssystem und Python auch alle Programmbibliotheken auf den neuesten passenden Stand – getestet und auf Schwachstellen geprüft, bevor er veröffentlicht wird."
+      },
+      "en": {
+        "title": "All components stay up to date",
+        "text": "Besides the operating system and Python, the weekly rebuild now also updates all program libraries to the newest compatible version – tested and checked for vulnerabilities before it is published."
+      }
+    },
+    {
+      "version": "1.9.4",
+      "date": "2026-10-24",
+      "kind": "security",
+      "audience": "admin",
+      "de": {
+        "title": "Sicherheitsupdates jede Woche",
+        "text": "Jeden Montag wird die aktuelle Version mit allen Sicherheitsupdates des Betriebssystems neu gebaut, vollständig getestet und auf Schwachstellen geprüft. Nur wenn alles besteht, erscheint sie unter latest – Server, die latest folgen, bekommen die Updates dann von selbst."
+      },
+      "en": {
+        "title": "Security updates every week",
+        "text": "Every Monday the current version is rebuilt with all operating system security updates, fully tested and checked for vulnerabilities. Only if everything passes is it published as latest – servers following latest then get the updates by themselves."
+      }
+    },
+    {
+      "version": "1.9.3",
+      "date": "2026-10-24",
+      "kind": "security",
+      "audience": "admin",
+      "de": {
+        "title": "Images werden auf Schwachstellen geprüft",
+        "text": "Jede neue Version wird vor dem Veröffentlichen mit Trivy auf bekannte Schwachstellen geprüft. Hat ein Baustein eine schwere Lücke, für die es schon eine Korrektur gibt, wird die Version nicht ausgeliefert – Ihr Server behält die geprüfte. Zusätzlich wird die aktuelle Version jede Woche neu geprüft."
+      },
+      "en": {
+        "title": "Images are checked for vulnerabilities",
+        "text": "Every new version is checked for known vulnerabilities with Trivy before it is published. If a component has a serious vulnerability that already has a fix, the version is not released – your server keeps the checked one. The current version is also re-checked every week."
+      }
+    },
+    {
+      "version": "1.9.2",
+      "date": "2026-10-24",
+      "kind": "security",
+      "audience": "admin",
+      "de": {
+        "title": "Gründlich geprüft",
+        "text": "Nach einer Code-Prüfung sind mehrere Schwachstellen behoben: Gruppen, deren Verwalter sonst alles verwalten würde, lassen sich nicht mehr löschen; ein kurz nicht erreichbares AD sperrt niemanden mehr aus; Benutzer mit offenen Ausleihen werden nie gelöscht; Erinnerungsmails werden bei Fehlern nachgeholt."
+      },
+      "en": {
+        "title": "Thoroughly reviewed",
+        "text": "A code review fixed several weak spots: groups whose manager would otherwise manage everything can no longer be deleted; a briefly unreachable AD no longer locks anyone out; users with open loans are never deleted; reminder mails are retried after errors."
+      }
+    },
+    {
+      "version": "1.9.2",
+      "date": "2026-10-24",
+      "kind": "fix",
+      "audience": "all",
+      "de": {
+        "title": "Kleine Korrekturen",
+        "text": "Doppelte Rückgaben werden nur einmal gebucht, die Theke findet Nummern mit Umlauten, auf dem Handy scrollt nichts mehr zur Seite, und Fehlermeldungen bleiben stehen, bis Sie sie lesen."
+      },
+      "en": {
+        "title": "Small fixes",
+        "text": "Double returns are booked only once, the desk finds numbers with umlauts, nothing scrolls sideways on phones any more, and error messages stay until you have read them."
+      }
+    },
+    {
+      "version": "1.9.1",
+      "date": "2026-10-24",
+      "kind": "feature",
+      "audience": "admin",
+      "de": {
+        "title": "Neue Versionen kommen von selbst",
+        "text": "Neue Versionen werden auf GitHub gebaut, sobald sie hochgeladen sind – ohne Tag von Hand. Folgt der Server latest (./update.sh --pull oder ein Update-Tool), kommen sie ohne weiteren Schritt an. Vor jedem Update legt AssetLotse weiterhin selbst eine Sicherung an."
+      },
+      "en": {
+        "title": "New versions arrive by themselves",
+        "text": "New versions are built on GitHub as soon as they are pushed – no manual tag needed. If the server follows latest (./update.sh --pull or an update tool), they arrive without any further step. AssetLotse still makes a backup itself before every update."
+      }
+    },
+    {
+      "version": "1.9.0",
+      "date": "2026-10-24",
+      "kind": "feature",
+      "audience": "all",
+      "de": {
+        "title": "Neuigkeiten in AssetLotse",
+        "text": "Unten links neben der Versionsnummer zeigt ein kleiner Punkt, wenn es Neues gibt. Hier steht dann kurz, was sich geändert hat – Neuerungen, Sicherheitsupdates und Korrekturen."
+      },
+      "en": {
+        "title": "What's new in AssetLotse",
+        "text": "A small dot next to the version number at the bottom left shows when there is something new. This page then briefly explains what has changed – new features, security updates and fixes."
+      }
+    },
+    {
+      "version": "1.8.2",
+      "date": "2026-10-23",
+      "kind": "feature",
+      "audience": "all",
+      "de": {
+        "title": "Handbuch auch auf Englisch",
+        "text": "In der englischen Oberfläche verlinkt die Hilfe jetzt ein englisches Handbuch (PDF) mit Bildschirmfotos der englischen Oberfläche."
+      },
+      "en": {
+        "title": "Manual in English",
+        "text": "In the English interface, the help now links an English manual (PDF) with screenshots of the English interface."
+      }
+    },
+    {
+      "version": "1.8.0",
+      "date": "2026-10-23",
+      "kind": "feature",
+      "audience": "admin",
+      "de": {
+        "title": "Sicherung vor jedem Update – automatisch",
+        "text": "Startet eine neue Version zum ersten Mal, legt AssetLotse vor jeder Änderung an der Datenbank selbst eine Sicherung an (…-vor-update.db). Updates lassen sich damit auch mit einem Update-Tool einspielen, nicht nur mit ./update.sh --pull."
+      },
+      "en": {
+        "title": "Backup before every update – automatically",
+        "text": "When a new version starts for the first time, AssetLotse makes a backup before any change to the database (…-vor-update.db). Updates can therefore also be installed with an update tool, not only with ./update.sh --pull."
+      }
+    },
+    {
+      "version": "1.7.0",
+      "date": "2026-10-23",
+      "kind": "feature",
+      "audience": "admin",
+      "de": {
+        "title": "Fertige Images statt Bauen auf dem Server",
+        "text": "Neue Versionen werden auf GitHub gebaut. Auf dem Server genügt ./update.sh --pull – das sichert, lädt das Image und startet neu, in Sekunden statt Minuten."
+      },
+      "en": {
+        "title": "Ready-made images instead of building on the server",
+        "text": "New versions are built on GitHub. On the server, ./update.sh --pull is enough – it backs up, pulls the image and restarts, in seconds instead of minutes."
+      }
+    },
+    {
+      "version": "1.6.2",
+      "date": "2026-10-23",
+      "kind": "security",
+      "audience": "manager",
+      "de": {
+        "title": "BitLocker-Schlüssel nur mit zweitem Faktor",
+        "text": "Wer die Zwei-Faktor-Anmeldung eingerichtet hat, muss den zweiten Faktor in der laufenden Sitzung bestätigt haben, um vertrauliche Angaben anzuzeigen oder zu ändern – auch im internen Netz, wo zum Anmelden das Passwort reicht."
+      },
+      "en": {
+        "title": "BitLocker keys only with a second factor",
+        "text": "If you have set up two-factor sign-in, you must have confirmed the second factor in the current session to show or change confidential details – even on the internal network, where the password is enough to sign in."
+      }
+    },
+    {
+      "version": "1.6.2",
+      "date": "2026-10-23",
+      "kind": "security",
+      "audience": "admin",
+      "de": {
+        "title": "Sicherheitsprüfung abgeschlossen",
+        "text": "Eine vollständige Prüfung fand nichts Kritisches; mehrere kleinere Punkte sind behoben: Links in E-Mails nur noch aus der eingetragenen Adresse, Ersteinrichtung nur aus dem internen Netz, keine Zwischenspeicherung angemeldeter Seiten, gebremste Registrierung, aktualisierte Bibliotheken (u. a. Pillow) und ein strengerer Container. Bitte unter Administration → E-Mail prüfen, ob die Adresse von AssetLotse eingetragen ist."
+      },
+      "en": {
+        "title": "Security review completed",
+        "text": "A full review found nothing critical; several smaller points are fixed: links in emails only from the configured address, initial setup only from the internal network, no caching of signed-in pages, throttled registration, updated libraries (including Pillow) and a stricter container. Please check under Administration → Email that the address of AssetLotse is filled in."
+      }
+    },
+    {
+      "version": "1.6.0",
+      "date": "2026-10-23",
+      "kind": "feature",
+      "audience": "manager",
+      "de": {
+        "title": "Personen an der Theke sofort finden",
+        "text": "Mit Active Directory findet die Ausgabetheke Personen schon beim Tippen – auch solche, die sich noch nie angemeldet haben. AssetLotse hält dafür die AD-Konten im Hintergrund aktuell."
+      },
+      "en": {
+        "title": "Find people at the desk instantly",
+        "text": "With Active Directory, the issue desk finds people as you type – including people who have never signed in. AssetLotse keeps the AD accounts up to date in the background for this."
+      }
+    },
+    {
+      "version": "1.5.0",
+      "date": "2026-10-22",
+      "kind": "feature",
+      "audience": "manager",
+      "de": {
+        "title": "Vorschläge beim Tippen",
+        "text": "Die Suche oben, die Ausgabetheke und das Feld Inventarnummer zeigen schon beim Tippen passende Treffer. Doppelte Inventar- und Seriennummern werden abgelehnt."
+      },
+      "en": {
+        "title": "Suggestions as you type",
+        "text": "The search at the top, the issue desk and the inventory number field show matches as you type. Duplicate inventory and serial numbers are rejected."
+      }
+    }
+  ]
 }

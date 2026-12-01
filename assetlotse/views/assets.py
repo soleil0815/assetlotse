@@ -926,7 +926,7 @@ def labels():
 # Managers tick items in the inventory list (app.js keeps the ticks per tab while they move between pages,
 # filters and detail pages) and then print labels for them or change some fields of all of them at once.
 
-MAX_PICK = 500           # as many as one label print run takes
+from ..labels import MAX_LABELS as MAX_PICK  # noqa: E402 – as many as one label print run takes
 BULK_TEXT = ("name", "manufacturer", "model", "category")   # serial and inventory numbers are unique per item
 
 
@@ -970,7 +970,12 @@ def bulk_edit():
     """Change name, manufacturer, model, category, group and/or location of the ticked items. Empty fields stay
     unchanged. Only items this person manages; the same rules as the single form (group, location list,
     confidential details)."""
-    back = redirect(url_for("assets.index", **{k: v for k, v in _filter_args().items() if v}))
+    args = {k: v for k, v in _filter_args().items() if v}
+    if request.args.get("sort") in ("category", "inventory", "new"):   # back to the same sorting and page
+        args["sort"] = request.args["sort"]
+    if (page := request.args.get("seite", type=int) or 1) > 1:
+        args["seite"] = page
+    back = redirect(url_for("assets.index", **args))
     ids = parse_pick(request.form.get("ids"))
     if not ids:
         flash(_("No items selected."), "error")
@@ -1006,8 +1011,10 @@ def bulk_edit():
     db.session.commit()
     log.info("Multiple edit by %s: %s item(s), fields %s", personal(current_user.username), changed,
              ", ".join(sorted(changes)))
-    flash(_n("{n} item changed.", "{n} items changed.", changed) if changed
-          else _("The selected items already had these values – nothing changed."), "success" if changed else "info")
+    if changed:
+        flash(_n("{n} item changed.", "{n} items changed.", changed), "success")
+    elif not kept_group:
+        flash(_("The selected items already had these values – nothing changed."), "info")
     if kept_group:
         flash(_n("{n} item keeps its group: it has confidential details that you may not see.",
                  "{n} items keep their group: they have confidential details that you may not see.", kept_group),

@@ -274,8 +274,8 @@ text below it and, in small print at the bottom right, a **footer** such as “C
 In the **list view** of the inventory, managers find a box in front of each item they manage:
 
 - **Tick** single items, **Shift+click** a second box to tick the whole range in between, or use the box in the header
-  for all items on the page. If the filter has more items than the page, **Select all N matching items** appears
-  (500 at most).
+  for all items on the page. Once the whole page is ticked and the filter has more items, **Select all N matching
+  items** appears (only if the filter finds at most 500 items).
 - A bar at the bottom of the window shows how many items are ticked (and how many of them are not on this page):
   **Print labels**, **Edit together** and **Clear selection**.
 - **Edit together** sets name, manufacturer, model, category, group and/or location for all ticked items. Only the

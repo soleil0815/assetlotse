@@ -2,7 +2,7 @@
    inventory numbers are unique per item and therefore not here. app.js fills in the IDs and the number. #}
 {% from "_macros.html" import icon %}
 <dialog id="bulk-dlg" class="bulk-dialog" aria-labelledby="bulk-dlg-title">
-  <form method="post" action="{{ url_for('assets.bulk_edit', **pick_filters) }}" class="card-pad" data-bulk-form
+  <form method="post" action="{{ url_for('assets.bulk_edit', sort=sort if sort != 'name' else None, seite=page if page > 1 else None, **pick_filters) }}" class="card-pad" data-bulk-form
         data-known-url="{{ url_for('assets.pick_values') }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <input type="hidden" name="ids" value="" data-pick-ids>

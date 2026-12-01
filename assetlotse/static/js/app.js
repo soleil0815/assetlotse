@@ -69,6 +69,7 @@
     const allBtn = $("[data-pick-all]", pickBar);
     const note = $("[data-pick-note]", pickBar);
     const say = (msg) => { if (note) note.textContent = msg || ""; };
+    let allDone = false;   // "select all matching" used on this page (its filter) – hide the button afterwards
     const limitText = () => T("At most {max} items can be selected at once.", { max: MAX });
     const render = () => {
       const n = picked.size;
@@ -90,7 +91,7 @@
         pageBox.checked = boxes.length > 0 && onPage === boxes.length;
         pageBox.indeterminate = onPage > 0 && onPage < boxes.length;
       }
-      if (allBtn) allBtn.classList.toggle("hide", !(boxes.length && onPage === boxes.length && matches > boxes.length && n < matches));
+      if (allBtn) allBtn.classList.toggle("hide", !(boxes.length && onPage === boxes.length && matches > boxes.length && !allDone));
       // label dialog for the ticked items: copies so that the total stays within the limit
       $$("input[data-label-max]").forEach((input) => {
         const most = Math.max(1, Math.min(parseInt(input.dataset.copiesMax, 10) || 10,
@@ -160,6 +161,7 @@
               if (picked.size < MAX) picked.add(id); else ok = false;
             }
           });
+          allDone = ok;
           say(ok ? "" : limitText());
           save();
           render();
@@ -168,7 +170,7 @@
         .finally(() => { allBtn.disabled = false; });
     });
     const clear = $("[data-pick-clear]", pickBar);
-    if (clear) clear.addEventListener("click", () => { picked.clear(); last = null; say(""); save(); render(); });
+    if (clear) clear.addEventListener("click", () => { picked.clear(); last = null; allDone = false; say(""); save(); render(); });
     const bulkForm = $("[data-bulk-form]");
     if (bulkForm) {
       bulkForm.addEventListener("input", render);
@@ -191,7 +193,7 @@
       }));
     }
     // back to this page (also from the browser cache): the ticks as they are now in this tab
-    window.addEventListener("pageshow", () => { picked = new Set(load()); render(); });
+    window.addEventListener("pageshow", (e) => { if (e.persisted) { picked = new Set(load()); render(); } });
     render();
   }
 
