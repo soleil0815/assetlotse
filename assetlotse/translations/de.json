@@ -1329,8 +1329,6 @@
  "Small at the bottom right, e.g. company and phone number of the IT. Set it permanently for everyone under Settings → Inventory & issuing → Labels.": "Klein unten rechts, z. B. Firma und Telefonnummer der IT. Dauerhaft für alle unter Einstellungen → Bestand & Ausgabe → Etiketten festlegen.",
  "Number of labels": "Anzahl Etiketten",
  "Copies per item": "Anzahl je Gegenstand",
- "Format 62 × 29 mm – e.g. Brother QL with continuous tape. Print at “Actual size” / 100 %.": "Format 62 × 29 mm – z. B. Brother QL mit Endlosband. Mit „Tatsächliche Größe“ / 100 % drucken.",
- "Create PDF": "PDF erstellen",
  "Too many labels for one print run (at most {n}). Please narrow the selection or print fewer copies per item.": "Zu viele Etiketten für einen Druck (höchstens {n}). Bitte grenzen Sie die Auswahl ein oder drucken Sie weniger je Gegenstand.",
  "Confirm with passkey": "Mit Passkey bestätigen",
  "A passkey or security key counts as the second factor.": "Ein Passkey oder Sicherheitsschlüssel gilt als zweiter Faktor.",
@@ -1395,5 +1393,11 @@
  "(at most {max})": "(höchstens {max})",
  "Your changes have not been saved and will be lost. Continue?": "Ihre Änderungen sind nicht gespeichert und gehen verloren. Trotzdem fortfahren?",
  "Number of daily backups to keep": "Anzahl aufbewahrter täglicher Sicherungen",
- "Daily backups · default 10, that is 10 days. Manual and before-restore backups do not count: the newest 5 stay, at most 30 days.": "Tägliche Sicherungen · Standard 10, also 10 Tage. Sicherungen von Hand und vor einer Wiederherstellung zählen nicht mit: Die neuesten 5 bleiben, höchstens 30 Tage."
+ "Daily backups · default 10, that is 10 days. Manual and before-restore backups do not count: the newest 5 stay, at most 30 days.": "Tägliche Sicherungen · Standard 10, also 10 Tage. Sicherungen von Hand und vor einer Wiederherstellung zählen nicht mit: Die neuesten 5 bleiben, höchstens 30 Tage.",
+ "Format 62 × 29 mm – e.g. Brother QL. A print page opens in a new tab: choose the label printer there, the browser remembers it. The PDF can be downloaded there as well.": "Format 62 × 29 mm – z. B. Brother QL. Es öffnet sich eine Druckseite in einem neuen Tab: Wählen Sie dort den Etikettendrucker, der Browser merkt sich ihn. Das PDF lässt sich dort ebenfalls herunterladen.",
+ "Download as PDF": "Als PDF herunterladen",
+ "Label: {name}": "Etikett: {name}",
+ "{n} label": "{n} Etikett",
+ "{n} labels": "{n} Etiketten",
+ "Choose the label printer in the print dialog – the browser remembers it for next time. Leave the layout at “Portrait” and the scale at 100 % (“Default”).": "Wählen Sie im Druckdialog den Etikettendrucker – der Browser merkt ihn sich für das nächste Mal. Das Layout bitte bei „Hochformat“ und die Skalierung bei 100 % („Standard“) lassen."
 }

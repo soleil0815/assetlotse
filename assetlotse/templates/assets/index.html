@@ -13,7 +13,7 @@
     <a class="btn" href="{{ url_for('assets.export_csv') }}">{{ icon("download") }} CSV</a>
     <a class="btn primary" href="{{ url_for('assets.create', kategorie=category or None) }}">{{ icon("plus") }} {{ _("Add item") }}</a>
   </div>
-  {% set dlg_id = "label-dlg" %}{% set single = false %}{% set action = url_for('assets.labels') %}
+  {% set dlg_id = "label-dlg" %}{% set single = false %}{% set action = url_for('assets.labels_print') %}
   {% set hidden = {"q": q, "kategorie": category, "gruppe": group, "standort": location, "status": status} %}
   {% include "assets/_label_dialog.html" %}
   {% endif %}
