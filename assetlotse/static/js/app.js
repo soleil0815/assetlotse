@@ -35,14 +35,168 @@
     if (close) { const dlg = close.closest("dialog"); if (dlg) dlg.close(); }
   });
   // label dialog for a selection: total = items × copies, never more than the limit
-  $$("input[data-label-items]").forEach((input) => {
+  // (the number of items is read each time: for ticked items app.js changes it, see "Multiple selection")
+  const labelTotal = (input) => {
     const out = input.form && input.form.querySelector("[data-label-total]");
     const items = parseInt(input.dataset.labelItems, 10) || 0;
-    if (out) input.addEventListener("input", () => {
-      const copies = Math.max(1, parseInt(input.value, 10) || 1);
-      out.textContent = String(items * copies);
+    const copies = Math.max(1, parseInt(input.value, 10) || 1);
+    if (out) out.textContent = String(items * copies);
+  };
+  $$("input[data-label-items]").forEach((input) => input.addEventListener("input", () => labelTotal(input)));
+  /* ------------------------------------------------------------ Multiple selection in the inventory (2.12.0)
+     Ticks are kept per tab and user in sessionStorage: a click that misses the box and opens the item, another
+     page, another filter or "back" never loses them. Only the box (its whole, wide cell) changes a tick, and only
+     "Clear selection" removes all of them. Shift+click ticks or unticks the range since the last box. */
+  const pickBar = $("[data-pick-bar]");
+  if (pickBar) {
+    const KEY = "assetPick:" + pickBar.dataset.pickUser;
+    const MAX = parseInt(pickBar.dataset.pickMax, 10) || 500;
+    const matches = parseInt(pickBar.dataset.pickMatches, 10) || 0;
+    const session = {
+      get() { try { return sessionStorage.getItem(KEY); } catch (e) { return null; } },
+      set(v) { try { if (v) sessionStorage.setItem(KEY, v); else sessionStorage.removeItem(KEY); } catch (e) { /* in memory only */ } },
+    };
+    const load = () => {
+      try {
+        const v = JSON.parse(session.get() || "[]");
+        return Array.isArray(v) ? v.filter((n) => Number.isInteger(n) && n > 0).slice(0, MAX) : [];
+      } catch (e) { return []; }
+    };
+    let picked = new Set(load());
+    const save = () => session.set(picked.size ? JSON.stringify(Array.from(picked)) : "");
+    const boxes = $$("input[data-pick]");
+    const pageBox = $("input[data-pick-page]");
+    const allBtn = $("[data-pick-all]", pickBar);
+    const note = $("[data-pick-note]", pickBar);
+    const say = (msg) => { if (note) note.textContent = msg || ""; };
+    let allDone = false;   // "select all matching" used on this page (its filter) – hide the button afterwards
+    const limitText = () => T("At most {max} items can be selected at once.", { max: MAX });
+    const render = () => {
+      const n = picked.size;
+      let onPage = 0;
+      boxes.forEach((b) => {
+        const on = picked.has(parseInt(b.value, 10));
+        b.checked = on;
+        if (on) onPage += 1;
+        const row = b.closest("tr");
+        if (row) row.classList.toggle("picked", on);
+      });
+      pickBar.classList.toggle("hide", n === 0);
+      let text = n === 1 ? T("1 item selected") : T("{n} items selected", { n });
+      if (n > onPage) text += " " + T("({n} of them not on this page)", { n: n - onPage });
+      $$("[data-pick-summary]").forEach((el) => { el.textContent = text; });
+      $$("[data-pick-ids]").forEach((el) => { el.value = Array.from(picked).join(","); });
+      if (pageBox) {
+        pageBox.disabled = !boxes.length;
+        pageBox.checked = boxes.length > 0 && onPage === boxes.length;
+        pageBox.indeterminate = onPage > 0 && onPage < boxes.length;
+      }
+      if (allBtn) allBtn.classList.toggle("hide", !(boxes.length && onPage === boxes.length && matches > boxes.length && !allDone));
+      // label dialog for the ticked items: copies so that the total stays within the limit
+      $$("input[data-label-max]").forEach((input) => {
+        const most = Math.max(1, Math.min(parseInt(input.dataset.copiesMax, 10) || 10,
+          Math.floor((parseInt(input.dataset.labelMax, 10) || 500) / Math.max(1, n))));
+        input.dataset.labelItems = String(n);
+        input.max = String(most);
+        if ((parseInt(input.value, 10) || 1) > most) input.value = String(most);
+        labelTotal(input);
+      });
+      const bulk = $("[data-bulk-form]");
+      if (bulk) {
+        const filled = $$("input[type=text], select", bulk).some((el) => el.value.trim() !== "");
+        const btn = $("[data-bulk-submit]", bulk);
+        btn.disabled = !filled || n === 0;
+        $("[data-bulk-label]", bulk).textContent = n === 1 ? T("Change 1 item") : T("Change {n} items", { n });
+      }
+    };
+    const set = (box, on) => {
+      const id = parseInt(box.value, 10);
+      if (!on) { picked.delete(id); return true; }
+      if (picked.has(id)) return true;
+      if (picked.size >= MAX) return false;
+      picked.add(id);
+      return true;
+    };
+    let last = null;
+    let shift = false;
+    // the label around the box makes the whole cell a target; remember Shift before the click reaches the box
+    boxes.forEach((box) => {
+      const hit = box.closest(".pick-hit");
+      if (hit) hit.addEventListener("pointerdown", (e) => { shift = e.shiftKey; });
+      box.addEventListener("keydown", () => { shift = false; });
     });
-  });
+    boxes.forEach((box) => box.addEventListener("click", (e) => {
+      const range = (e.shiftKey || shift) && last && last !== box;
+      shift = false;
+      say("");
+      let ok = true;
+      if (range) {
+        const a = boxes.indexOf(last);
+        const b = boxes.indexOf(box);
+        boxes.slice(Math.min(a, b), Math.max(a, b) + 1).forEach((x) => { ok = set(x, box.checked) && ok; });
+      } else {
+        ok = set(box, box.checked);
+      }
+      last = box;
+      if (!ok) say(limitText());
+      save();
+      render();
+    }));
+    if (pageBox) pageBox.addEventListener("change", () => {
+      say("");
+      let ok = true;
+      boxes.forEach((b) => { ok = set(b, pageBox.checked) && ok; });
+      if (!ok) say(limitText());
+      save();
+      render();
+    });
+    if (allBtn) allBtn.addEventListener("click", () => {
+      allBtn.disabled = true;
+      fetch(pickBar.dataset.pickAllUrl, { credentials: "same-origin", headers: { Accept: "application/json" } })
+        .then((r) => (r.ok ? r.json() : Promise.reject(r)))
+        .then((data) => {
+          let ok = !data.more;
+          (data.ids || []).forEach((id) => {
+            if (Number.isInteger(id) && id > 0 && !picked.has(id)) {
+              if (picked.size < MAX) picked.add(id); else ok = false;
+            }
+          });
+          allDone = ok;
+          say(ok ? "" : limitText());
+          save();
+          render();
+        })
+        .catch(() => say(T("Could not load the items. Please try again.")))
+        .finally(() => { allBtn.disabled = false; });
+    });
+    const clear = $("[data-pick-clear]", pickBar);
+    if (clear) clear.addEventListener("click", () => { picked.clear(); last = null; allDone = false; say(""); save(); render(); });
+    const bulkForm = $("[data-bulk-form]");
+    if (bulkForm) {
+      bulkForm.addEventListener("input", render);
+      bulkForm.addEventListener("change", render);
+      // suggestions for the text fields: loaded once, when the dialog opens for the first time
+      let known = false;
+      $$("[data-dialog-open=bulk-dlg]").forEach((btn) => btn.addEventListener("click", () => {
+        if (known || !bulkForm.dataset.knownUrl) return;
+        known = true;
+        fetch(bulkForm.dataset.knownUrl, { credentials: "same-origin", headers: { Accept: "application/json" } })
+          .then((r) => (r.ok ? r.json() : Promise.reject(r)))
+          .then((data) => $$("datalist[data-known-list]", bulkForm).forEach((list) => {
+            (data[list.dataset.knownList] || []).forEach((v) => {
+              const o = document.createElement("option");
+              o.value = String(v);
+              list.appendChild(o);
+            });
+          }))
+          .catch(() => { known = false; });   // only suggestions – the fields work without them
+      }));
+    }
+    // back to this page (also from the browser cache): the ticks as they are now in this tab
+    window.addEventListener("pageshow", (e) => { if (e.persisted) { picked = new Set(load()); render(); } });
+    render();
+  }
+
   /* The PDF opens in a new tab – close the dialog right after sending. */
   $$("form[data-dialog-submit]").forEach((f) => f.addEventListener("submit", () => {
     const dlg = f.closest("dialog");

@@ -2,6 +2,20 @@
   "_info": "Neuigkeiten in der App (Seite /neuigkeiten). Pro Version kurze Einträge für die Menschen, die AssetLotse benutzen – nicht das technische CHANGELOG. kind: feature | security | fix. audience: all | manager | admin (wer es sieht; Admins sehen alles). Neueste zuerst.",
   "entries": [
     {
+      "version": "2.12.0",
+      "date": "2026-12-01",
+      "kind": "feature",
+      "audience": "manager",
+      "de": {
+        "title": "Mehrfachauswahl im Bestand",
+        "text": "In der Listenansicht des Bestands setzen Sie jetzt Haken vor die Gegenstände – einzeln, mit Umschalt+Klick einen ganzen Bereich oder alle auf der Seite. Unten erscheint eine Leiste: Etiketten nur für die ausgewählten Gegenstände drucken oder Bezeichnung, Hersteller, Modell, Kategorie, Gruppe und Standort für alle auf einmal ändern. Die Haken bleiben erhalten, auch wenn Sie aus Versehen einen Gegenstand öffnen oder die Seite wechseln – nur „Auswahl aufheben“ entfernt sie."
+      },
+      "en": {
+        "title": "Multiple selection in the inventory",
+        "text": "In the list view of the inventory you can now tick items – one by one, a whole range with Shift+click, or all on the page. A bar appears at the bottom: print labels for just the ticked items, or change name, manufacturer, model, category, group and location for all of them at once. The ticks stay when you open an item by mistake or move to another page – only “Clear selection” removes them."
+      }
+    },
+    {
       "version": "2.11.0",
       "date": "2026-12-01",
       "kind": "feature",

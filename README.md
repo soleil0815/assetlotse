@@ -1,6 +1,6 @@
 # AssetLotse
 
-**Version 2.11.0** – see [CHANGELOG.md](CHANGELOG.md) for changes. · [Deutsche Version](README.de.md) · Developed by [helfi.space](https://helfi.space)
+**Version 2.12.0** – see [CHANGELOG.md](CHANGELOG.md) for changes. · [Deutsche Version](README.de.md) · Developed by [helfi.space](https://helfi.space)
 
 Web-based issuing and returning of equipment in institutes and offices: laptops, USB sticks, external drives, headsets, projectors, keys, work phones, cables … – everything that is handed out and comes back (no consumables). The goal: as simple as possible. Sign-in with local accounts or via Active Directory (Windows Server or Samba).
 
@@ -14,7 +14,8 @@ Web-based issuing and returning of equipment in institutes and offices: laptops,
 - **Locations** – fixed list of rooms and cupboards; picked from a list instead of typed.
 - **Groups** – e.g. departments; items of a group are only issued to its members (plus “general” items).
 - **Roles** – staff member, manager, administrator. The local admin account always works.
-- **Barcode labels** (62 × 29 mm, PDF) – single or for a whole selection, e.g. for Brother QL printers.
+- **Barcode labels** (62 × 29 mm) – single, for a whole filter or for ticked items, e.g. for Brother QL printers.
+- **Multiple selection** – tick items in the inventory, then print their labels or change name, manufacturer, model, category, group and location for all of them at once.
 - **Overview with key figures** – inventory, available, issued, overdue, utilisation per category.
 - **CSV export** of the inventory (Excel-compatible) with an “Issued to” column.
 - **Self-registration** (optional, off by default) – with admin approval, e-mail verification and domain restrictions.
@@ -254,6 +255,8 @@ text below it and, in small print at the bottom right, a **footer** such as “C
 - **Single label:** item page → **Label** – choose footer and number (up to 50 identical ones) → **Print**.
 - **Many at once:** filter the **Inventory** (e.g. category “Laptop”) → **Labels** – one label per item, optionally
   up to 10 per item (500 labels at most).
+- **Ticked items:** tick items in the list view of the **Inventory** → **Print labels** in the bar at the bottom –
+  labels for exactly these items (see [Multiple selection](#multiple-selection)).
 - **Print** opens a print page in a new tab, and the browser’s print dialog opens by itself. Choose the label printer
   once – the browser remembers it. The page prints one label per sheet and starts in portrait, which is what the
   Brother QL driver expects for 62 × 29 mm, so nothing has to be changed. **Download as PDF** on that page gives the
@@ -265,6 +268,21 @@ text below it and, in small print at the bottom right, a **footer** such as “C
   dialog is not possible from a web page – the browser does not let a website pick a printer on its own.
 - For laptops and other heavily used devices, **plastic labels** (e.g. Brother DK-22113 film or Zebra polyester)
   last much longer than paper.
+
+## Multiple selection
+
+In the **list view** of the inventory, managers find a box in front of each item they manage:
+
+- **Tick** single items, **Shift+click** a second box to tick the whole range in between, or use the box in the header
+  for all items on the page. Once the whole page is ticked and the filter has more items, **Select all N matching
+  items** appears (only if the filter finds at most 500 items).
+- A bar at the bottom of the window shows how many items are ticked (and how many of them are not on this page):
+  **Print labels**, **Edit together** and **Clear selection**.
+- **Edit together** sets name, manufacturer, model, category, group and/or location for all ticked items. Only the
+  fields you fill in change; serial and inventory numbers are unique per item and are changed on the item's own page.
+  Items with confidential details only change their group if you may see these details.
+- The ticks stay while you move between pages, filters and items – a click that misses the box and opens an item
+  does not lose them. They are kept per browser tab until you clear them.
 
 ## CSV export
 

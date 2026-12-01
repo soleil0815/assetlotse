@@ -2,6 +2,26 @@
 
 The current version is shown at the bottom left of the sidebar after signing in.
 
+## 2.12.0 – 2026-12-01
+
+**New**
+- **Multiple selection in the inventory.** Managers tick items in the list view – one by one, a range with
+  Shift+click, all items of the page with the box in the header, or all items matching the filters (offered when the
+  filter finds at most 500).
+  A bar at the bottom of the window shows how many are ticked and offers:
+  - **Print labels** for exactly these items (same dialog and print page as before; the PDF link carries the list).
+  - **Edit together:** name, manufacturer, model, category, group and location for all of them at once. Only filled-in
+    fields change; serial and inventory numbers are unique per item and stay out. The same rules as the single form
+    apply: only items and groups the person manages (or “General”), only listed locations, and an item with confidential details
+    only changes its group if the person may see these details.
+  - **Clear selection.**
+- **A near miss does not lose the ticks.** The whole first cell (with space before the name) is the tick target, and
+  the ticks are kept per tab and user (sessionStorage) – opening an item by mistake, another page, another filter or
+  *back* keeps them. Only *Clear selection* removes all of them.
+- New routes: `/gegenstaende/auswahl` (IDs for "select all matching"), `/gegenstaende/werte` (suggestions for the
+  dialog, loaded when it opens), `/gegenstaende/sammelbearbeitung` (POST, CSRF-protected);
+  `/gegenstaende/etiketten[.pdf]` also take `?auswahl=1,2,3`.
+
 ## 2.11.0 – 2026-12-01
 
 **Changed**

@@ -1,0 +1,46 @@
+{# "Edit together" (2.12.0): the same values for all ticked items. Empty fields stay unchanged; serial and
+   inventory numbers are unique per item and therefore not here. app.js fills in the IDs and the number. #}
+{% from "_macros.html" import icon %}
+<dialog id="bulk-dlg" class="bulk-dialog" aria-labelledby="bulk-dlg-title">
+  <form method="post" action="{{ url_for('assets.bulk_edit', sort=sort if sort != 'name' else None, seite=page if page > 1 else None, **pick_filters) }}" class="card-pad" data-bulk-form
+        data-known-url="{{ url_for('assets.pick_values') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="ids" value="" data-pick-ids>
+    <h2 id="bulk-dlg-title" class="u-mb-6">{{ icon("edit") }} {{ _("Edit together") }}</h2>
+    <p class="muted u-mb-14"><span data-pick-summary></span> · {{ _("Only the fields you fill in are changed – empty fields stay as they are.") }}</p>
+    <div class="form-grid">
+      <div class="field span-6"><label for="bulk-name">{{ _p("label", "Name") }}</label>
+        <input id="bulk-name" type="text" name="name" maxlength="300" list="bulk-namelist" placeholder="{{ _("unchanged") }}" autocomplete="off">
+        <datalist id="bulk-namelist" data-known-list="name"></datalist></div>
+      <div class="field span-3"><label for="bulk-manufacturer">{{ _("Manufacturer") }}</label>
+        <input id="bulk-manufacturer" type="text" name="manufacturer" maxlength="200" list="bulk-makerlist" placeholder="{{ _("unchanged") }}" autocomplete="off">
+        <datalist id="bulk-makerlist" data-known-list="manufacturer"></datalist></div>
+      <div class="field span-3"><label for="bulk-model">{{ _("Model") }}</label>
+        <input id="bulk-model" type="text" name="model" maxlength="200" list="bulk-modellist" placeholder="{{ _("unchanged") }}" autocomplete="off">
+        <datalist id="bulk-modellist" data-known-list="model"></datalist></div>
+      <div class="field span-3"><label for="bulk-category">{{ _("Category") }}</label>
+        <input id="bulk-category" type="text" name="category" maxlength="200" list="bulk-categorylist" placeholder="{{ _("unchanged") }}" autocomplete="off">
+        <datalist id="bulk-categorylist" data-known-list="category"></datalist></div>
+      <div class="field span-3"><label for="bulk-group">{{ _("Group") }}</label>
+        <select id="bulk-group" name="group_id">
+          <option value="">{{ _("– unchanged –") }}</option>
+          <option value="allgemein">{{ _("General") }}</option>
+          {% for g in bulk.groups %}<option value="{{ g.id }}">{{ g.name }}</option>{% endfor %}
+        </select></div>
+      <div class="field span-6"><label for="bulk-location">{{ _("Location") }}</label>
+        {% if location_names %}
+        <select id="bulk-location" name="location">
+          <option value="">{{ _("– unchanged –") }}</option>
+          {% for n in location_names %}<option value="{{ n }}">{{ n }}</option>{% endfor %}
+        </select>
+        {% else %}
+        <input id="bulk-location" type="text" name="location" maxlength="200" placeholder="{{ _("unchanged") }}" autocomplete="off">
+        {% endif %}</div>
+    </div>
+    <p class="muted u-fs-13">{{ _("Serial and inventory numbers belong to one item each and are changed on its own page. Items with confidential details only change their group if you may see these details.") }}</p>
+    <div class="actions u-jc-end u-mt-16">
+      <button type="button" class="btn" data-dialog-close>{{ _("Cancel") }}</button>
+      <button class="btn primary" data-bulk-submit disabled>{{ icon("check") }} <span data-bulk-label>{{ _("Apply") }}</span></button>
+    </div>
+  </form>
+</dialog>

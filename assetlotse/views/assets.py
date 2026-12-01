@@ -16,7 +16,7 @@ from sqlalchemy.orm import selectinload
 from werkzeug.utils import secure_filename
 
 from ..applog import personal
-from ..i18n import _, _p, get_locale
+from ..i18n import _, _n, _p, get_locale
 from ..models import (Asset, Group, Loan, SecretAccess, User, db, get_bool, get_int, get_setting,
                       catalog_hidden, manageable_assets_query, visible_assets_query)
 from . import form_int, form_str, get_by_id, manager_required, parse_id
@@ -221,8 +221,12 @@ def index():
     from .locations import names as location_names
     # the label dialog says how many labels the selection gives (only items this person manages get one)
     label_items = _label_items(f) if current_user.is_manager else 0
+    bulk = None
+    if current_user.is_manager:   # "Edit together" (its suggestions load when the dialog opens: pick_values)
+        bulk = {"groups": current_user.manageable_groups(), "max": MAX_PICK}
     return render_template("assets/index.html", assets=assets, q=q, group=group, status=status,
                            sort=sort, page=page, pages=pages, total=total, groups=groups, label_items=label_items,
+                           bulk=bulk,
                            category=category, categories=category_names(visible_assets_query(current_user)),
                            location=location, location_names=location_names())
 
@@ -871,11 +875,16 @@ def _label_items(f: dict) -> int:
 
 
 def _selection_label_items():
-    """Labels for all items in the current inventory selection (same filters as the list) – or a redirect back."""
+    """Labels for all items in the current inventory selection (same filters as the list) – or for the items
+    ticked in the list (?auswahl=1,2,3) – or a redirect back."""
     from ..labels import MAX_COPIES, MAX_LABELS
     back = redirect(url_for("assets.index", **{k: v for k, v in _filter_args().items() if v}))
     copies = min(MAX_COPIES, max(1, request.args.get("anzahl", 1, type=int) or 1))
-    query = _apply_filters(manageable_assets_query(current_user), _filter_args())
+    if "auswahl" in request.args:
+        ids = parse_pick(request.args.get("auswahl"))
+        query = manageable_assets_query(current_user).filter(Asset.id.in_(ids or [-1]))
+    else:
+        query = _apply_filters(manageable_assets_query(current_user), _filter_args())
     items = query.order_by(Asset.inventory_no, Asset.name, Asset.id).limit(MAX_LABELS + 1).all()
     if not items:
         flash(_("No items found for labels."), "info")
@@ -898,6 +907,9 @@ def labels_print():
     items, back = _selection_label_items()
     if items is None:
         return back
+    if "auswahl" in request.args:   # ticked items: the PDF gets the same (cleaned) list
+        return _labels_page(items, _("Labels"), "assets.labels",
+                            auswahl=",".join(map(str, parse_pick(request.args.get("auswahl")))))
     return _labels_page(items, _("Labels"), "assets.labels", **{k: v for k, v in _filter_args().items() if v})
 
 
@@ -908,3 +920,107 @@ def labels():
     if items is None:
         return back
     return _labels_response(items, "labels.pdf" if get_locale() == "en" else "etiketten.pdf")
+
+
+# ---------------------------------------------------------------- Multiple selection (2.12.0)
+# Managers tick items in the inventory list (app.js keeps the ticks per tab while they move between pages,
+# filters and detail pages) and then print labels for them or change some fields of all of them at once.
+
+from ..labels import MAX_LABELS as MAX_PICK  # noqa: E402 – as many as one label print run takes
+BULK_TEXT = ("name", "manufacturer", "model", "category")   # serial and inventory numbers are unique per item
+
+
+def parse_pick(raw: str | None) -> list[int]:
+    """Item IDs from "1,2,3" – only positive whole numbers, each once, in the given order, at most MAX_PICK."""
+    ids: list[int] = []
+    seen = set()
+    for part in (raw or "").split(","):
+        n = parse_id(part.strip())
+        if n and n not in seen:
+            seen.add(n)
+            ids.append(n)
+            if len(ids) == MAX_PICK:
+                break
+    return ids
+
+
+@bp.route("/gegenstaende/auswahl")
+@manager_required
+def pick_all():
+    """IDs of all items in the current filter that this person manages – for "Select all matches"."""
+    query = _apply_filters(manageable_assets_query(current_user), _filter_args()).order_by(None)
+    ids = [i for (i,) in query.with_entities(Asset.id).order_by(Asset.id).limit(MAX_PICK + 1).all()]
+    return _json({"ids": ids[:MAX_PICK], "more": len(ids) > MAX_PICK})
+
+
+@bp.route("/gegenstaende/werte")
+@manager_required
+def pick_values():
+    """Suggestions for "Edit together" – names, manufacturers, models and categories of the items this person
+    manages (loaded only when the dialog opens, so the inventory page stays small)."""
+    mine = manageable_assets_query(current_user)
+    known = known_values(mine)
+    return _json({"name": sorted(known["names"], key=str.lower), "manufacturer": known["manufacturers"],
+                  "model": sorted(known["models"], key=str.lower), "category": category_names(mine)})
+
+
+@bp.route("/gegenstaende/sammelbearbeitung", methods=["POST"])
+@manager_required
+def bulk_edit():
+    """Change name, manufacturer, model, category, group and/or location of the ticked items. Empty fields stay
+    unchanged. Only items this person manages; the same rules as the single form (group, location list,
+    confidential details)."""
+    args = {k: v for k, v in _filter_args().items() if v}
+    if request.args.get("sort") in ("category", "inventory", "new"):   # back to the same sorting and page
+        args["sort"] = request.args["sort"]
+    if (page := request.args.get("seite", type=int) or 1) > 1:
+        args["seite"] = page
+    back = redirect(url_for("assets.index", **args))
+    ids = parse_pick(request.form.get("ids"))
+    if not ids:
+        flash(_("No items selected."), "error")
+        return back
+    changes = {f: form_str(f, TEXT_FIELDS[f]) for f in BULK_TEXT}
+    changes = {f: v for f, v in changes.items() if v}
+    location = form_str("location", 200)
+    if location:
+        from .locations import check as check_location
+        location, error = check_location(location)
+        if error:
+            flash(error, "error")
+            return back
+        changes["location"] = location
+    raw_group = (request.form.get("group_id") or "").strip()
+    if raw_group == "allgemein":
+        changes["group_id"] = None
+    elif raw_group:   # 403 for a group this person does not manage
+        changes["group_id"] = _check_group_allowed(parse_id(raw_group) or -1)
+    if not changes:
+        flash(_("Nothing to change – please fill in at least one field."), "info")
+        return back
+    assets = manageable_assets_query(current_user).filter(Asset.id.in_(ids)).all()
+    kept_group = 0
+    for asset in assets:
+        for field, value in changes.items():
+            if (field == "group_id" and value != asset.group_id and asset.has_secret
+                    and not current_user.can_view_secret(asset)):
+                kept_group += 1   # as in the form: moving it must not unlock the keys of another group
+                continue
+            setattr(asset, field, value)
+    changed = sum(1 for a in assets if db.session.is_modified(a))
+    db.session.commit()
+    log.info("Multiple edit by %s: %s item(s), fields %s", personal(current_user.username), changed,
+             ", ".join(sorted(changes)))
+    if changed:
+        flash(_n("{n} item changed.", "{n} items changed.", changed), "success")
+    elif not kept_group:
+        flash(_("The selected items already had these values – nothing changed."), "info")
+    if kept_group:
+        flash(_n("{n} item keeps its group: it has confidential details that you may not see.",
+                 "{n} items keep their group: they have confidential details that you may not see.", kept_group),
+              "warning")
+    if len(assets) < len(ids):
+        missing = len(ids) - len(assets)
+        flash(_n("{n} selected item was skipped (deleted, or you do not manage it).",
+                 "{n} selected items were skipped (deleted, or you do not manage them).", missing), "warning")
+    return back

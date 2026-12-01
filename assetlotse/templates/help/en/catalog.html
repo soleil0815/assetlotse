@@ -18,5 +18,12 @@
 <p><b>What you see:</b> general items and the items of your groups{% if current_user.groups %} ({{ current_user.groups|map(attribute="name")|join(", ") }}){% endif %}. Items belonging to other groups do not appear in the inventory.</p>
 {% endif %}
 {% if current_user.is_manager %}
-<p><b>For managers:</b> at the top of the inventory you will find <span class="ui">CSV</span>, the labels of the current selection and <span class="ui">Add item</span>. In list view, <span class="ui">Issue</span> issues a free item straight to a person.</p>
+<p><b>For managers:</b> at the top of the inventory you will find <span class="ui">CSV</span>, the labels for all items of the current filter and <span class="ui">Add item</span>. In list view, <span class="ui">Issue</span> issues a free item straight to a person.</p>
+<p><b>Multiple selection:</b> in list view there is a box in front of each item you manage. The whole cell around the box sets the tick – with some space before the name, so you do not open the item by mistake. <span class="kbd">Shift</span>+click on a second box ticks the whole range in between, the box in the header all items on the page; then <span class="ui">Select all … matching items</span> appears if the filter finds more (only with at most 500 matches). A bar at the bottom of the window shows how many are selected:</p>
+<ul>
+  <li><span class="ui">Print labels</span> – labels for exactly the selected items.</li>
+  <li><span class="ui">Edit together</span> – name, manufacturer, model, category, group and location for all of them at once. Only the fields you fill in are changed. Serial and inventory numbers are changed on the item's own page. Items with confidential details only change their group if you may see these details.</li>
+  <li><span class="ui">Clear selection</span> – removes all ticks.</li>
+</ul>
+<p>The ticks stay when you choose another page or filter, or open an item and go back. They apply to this browser tab.</p>
 {% endif %}

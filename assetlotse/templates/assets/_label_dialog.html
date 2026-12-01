@@ -1,21 +1,27 @@
 {# Print dialog for labels (2.8.0). Expects: dlg_id, action (URL of the print page, 2.11.0), single (one item?), hidden (filters);
-   for a selection also label_items (number of items) – the dialog then shows the total and stops at the limit. #}
+   for a selection also label_items (number of items) – the dialog then shows the total and stops at the limit.
+   picked (2.12.0): the items ticked in the list – app.js fills in their IDs and number when the dialog opens. #}
+{% set picked = picked|default(false) %}
 {% set max_labels = label_limits.labels %}
-{% set too_many = not single and label_items > max_labels %}
+{% set too_many = not single and not picked and label_items > max_labels %}
 {% from "_macros.html" import icon %}
 {% set footer = label_footer() %}
 <dialog id="{{ dlg_id }}" class="label-dialog" aria-labelledby="{{ dlg_id }}-title">
   <form method="get" action="{{ action }}" target="_blank" class="card-pad" data-dialog-submit>
     {% for k, v in hidden.items() if v %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+    {% if picked %}<input type="hidden" name="auswahl" value="" data-pick-ids>{% endif %}
     <h2 id="{{ dlg_id }}-title" class="u-mb-14">{{ icon("tag") }} {{ _("Print labels") if not single else _("Print label") }}</h2>
     <div class="field"><label for="{{ dlg_id }}-footer">{{ _("Footer") }}</label>
       <input id="{{ dlg_id }}-footer" type="text" name="fusszeile" maxlength="80" value="{{ footer }}" placeholder="{{ _('e.g. Company Ltd – IT · 0123 456789') }}">
       <div class="hint">{% if footer %}{{ _("Default from Settings → Inventory & issuing → Labels. Changed here, it applies to this print only.") }}{% else %}{{ _("Small at the bottom right, e.g. company and phone number of the IT. Set it permanently for everyone under Settings → Inventory & issuing → Labels.") }}{% endif %}</div></div>
     <div class="field"><label for="{{ dlg_id }}-count">{{ _("Number of labels") if single else _("Copies per item") }}</label>
       <input id="{{ dlg_id }}-count" type="number" name="anzahl" value="1" min="1" required
-             max="{{ label_limits.copies_one if single else [label_limits.copies, [1, max_labels // [label_items, 1]|max]|max]|min }}"
-             {% if not single %}data-label-items="{{ label_items }}"{% endif %}{{ " disabled" if too_many or (not single and not label_items) }}>
-      {% if not single %}
+             max="{{ label_limits.copies_one if single else label_limits.copies if picked else [label_limits.copies, [1, max_labels // [label_items, 1]|max]|max]|min }}"
+             {% if picked %}data-label-items="0" data-label-max="{{ max_labels }}" data-copies-max="{{ label_limits.copies }}"
+             {%- elif not single %}data-label-items="{{ label_items }}"{% endif %}{{ " disabled" if too_many or (not single and not picked and not label_items) }}>
+      {% if picked %}
+      <div class="hint"><span data-pick-summary></span> · {{ _("Labels in total:") }} <b data-label-total>0</b> {{ _("(at most {max})", max=max_labels) }}</div>
+      {% elif not single %}
       {% if not label_items %}<div class="notice warn u-mt-8">{{ _("No items in this selection that you manage.") }}</div>
       {% elif too_many %}<div class="notice warn u-mt-8">{{ _n("The selection has {n} item – at most {max} labels per print run. Please narrow the selection with the filters.", "The selection has {n} items – at most {max} labels per print run. Please narrow the selection with the filters.", label_items, max=max_labels) }}</div>
       {% else %}<div class="hint">{{ _n("{n} item in this selection", "{n} items in this selection", label_items) }} · {{ _("Labels in total:") }} <b data-label-total>{{ label_items }}</b> {{ _("(at most {max})", max=max_labels) }}</div>{% endif %}
@@ -23,7 +29,7 @@
     <p class="muted u-fs-13">{{ _("Format 62 × 29 mm – e.g. Brother QL. A print page opens in a new tab: choose the label printer there, the browser remembers it. The PDF can be downloaded there as well.") }}</p>
     <div class="actions u-jc-end u-mt-16">
       <button type="button" class="btn" data-dialog-close>{{ _("Cancel") }}</button>
-      <button class="btn primary"{{ " disabled" if too_many or (not single and not label_items) }}>{{ icon("tag") }} {{ _("Print") }}</button>
+      <button class="btn primary"{{ " disabled" if too_many or (not single and not picked and not label_items) }}>{{ icon("tag") }} {{ _("Print") }}</button>
     </div>
   </form>
 </dialog>

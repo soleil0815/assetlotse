@@ -1,6 +1,6 @@
 # AssetLotse
 
-**Version 2.11.0** – Änderungen siehe [CHANGELOG.md](CHANGELOG.md) (englisch). · [English version](README.md) · Entwickelt von [helfi.space](https://helfi.space)
+**Version 2.12.0** – Änderungen siehe [CHANGELOG.md](CHANGELOG.md) (englisch). · [English version](README.md) · Entwickelt von [helfi.space](https://helfi.space)
 
 Webbasierte Ausgabe und Rücknahme von Arbeitsmitteln in Institut und Büro: Laptops, USB-Sticks, externe Festplatten, Headsets, Beamer, Schlüssel, Diensthandys, Kabel … – alles, was ausgegeben und wieder zurückgegeben wird (kein Verbrauchsmaterial). Ziel: so einfach wie möglich. Anmeldung lokal oder über Active Directory (Windows Server oder Samba).
 
@@ -14,7 +14,8 @@ Webbasierte Ausgabe und Rücknahme von Arbeitsmitteln in Institut und Büro: Lap
 - **Standorte** – feste Liste der Räume und Schränke; beim Erfassen wird ausgewählt statt getippt.
 - **Gruppen** – z. B. Abteilungen; Gegenstände einer Gruppe bekommen nur deren Mitglieder (plus „allgemeine“ Gegenstände).
 - **Rollen** – Mitarbeiter, Verwalter, Administrator. Lokales Admin-Konto funktioniert immer.
-- **Etiketten mit Barcode** (62 × 29 mm, PDF) – einzeln oder für eine ganze Auswahl, z. B. für Brother-QL-Drucker.
+- **Etiketten mit Barcode** (62 × 29 mm) – einzeln, für einen ganzen Filter oder für angehakte Gegenstände, z. B. für Brother-QL-Drucker.
+- **Mehrfachauswahl** – Gegenstände im Bestand anhaken, dann ihre Etiketten drucken oder Bezeichnung, Hersteller, Modell, Kategorie, Gruppe und Standort für alle auf einmal ändern.
 - **Übersicht mit Kennzahlen** – Bestand, verfügbar, ausgegeben, überfällig, Auslastung je Kategorie.
 - **CSV-Export** des Bestands (Excel-kompatibel) mit Spalte „Ausgegeben an“.
 - **Selbstregistrierung** (optional, standardmäßig aus) – mit Freigabe durch Admins, E-Mail-Bestätigung und Domain-Beschränkung.
@@ -254,6 +255,8 @@ die Nummer im Klartext; klein unten rechts eine **Fußzeile**, z. B. „Firma Gm
 - **Einzeln:** Detailseite → **Etikett** – Fußzeile und Anzahl (bis 50 gleiche) wählen → **Drucken**.
 - **Viele auf einmal:** Im **Bestand** filtern (z. B. Kategorie „Laptop“) → **Etiketten** – ein Etikett je Gegenstand,
   auf Wunsch bis zu 10 je Gegenstand (höchstens 500 Etiketten).
+- **Angehakte Gegenstände:** In der Listenansicht des **Bestands** Gegenstände anhaken → **Etiketten drucken** in der
+  Leiste unten – Etiketten genau für diese Gegenstände (siehe [Mehrfachauswahl](#mehrfachauswahl)).
 - **Drucken** öffnet in einem neuen Tab eine Druckseite, der Druckdialog des Browsers erscheint von selbst. Den
   Etikettendrucker einmal wählen – der Browser merkt ihn sich. Die Seite druckt ein Etikett je Blatt und beginnt im
   Hochformat; so erwartet es der Brother-QL-Treiber für 62 × 29 mm, umgestellt werden muss nichts. **Als PDF
@@ -265,6 +268,22 @@ die Nummer im Klartext; klein unten rechts eine **Fußzeile**, z. B. „Firma Gm
   ist aus einer Webseite nicht möglich – der Browser lässt eine Website keinen Drucker selbst wählen.
 - Für Laptops und andere viel genutzte Geräte halten **Kunststoff-Etiketten** (z. B. Brother DK-22113 Film oder
   Zebra-Polyester) deutlich länger als Papier.
+
+## Mehrfachauswahl
+
+In der **Listenansicht** des Bestands finden Verwalter vor jedem Gegenstand, den sie verwalten, ein Kästchen:
+
+- Einzelne Gegenstände **anhaken**, mit **Umschalt+Klick** auf ein zweites Kästchen den ganzen Bereich dazwischen,
+  oder mit dem Kästchen in der Kopfzeile alle Gegenstände der Seite. Ist die ganze Seite angehakt und hat der Filter
+  mehr Gegenstände, erscheint **Alle N passenden Gegenstände auswählen** (nur wenn der Filter höchstens 500 findet).
+- Eine Leiste unten im Fenster zeigt, wie viele Gegenstände ausgewählt sind (und wie viele davon nicht auf dieser
+  Seite stehen): **Etiketten drucken**, **Gemeinsam bearbeiten** und **Auswahl aufheben**.
+- **Gemeinsam bearbeiten** setzt Bezeichnung, Hersteller, Modell, Kategorie, Gruppe und/oder Standort für alle
+  ausgewählten Gegenstände. Geändert werden nur die ausgefüllten Felder; Serien- und Inventarnummern gehören zu genau
+  einem Gegenstand und werden auf dessen Seite geändert. Gegenstände mit vertraulichen Angaben wechseln die Gruppe nur,
+  wenn Sie diese Angaben sehen dürfen.
+- Die Haken bleiben erhalten, während Sie zwischen Seiten, Filtern und Gegenständen wechseln – wer neben das Kästchen
+  klickt und dabei einen Gegenstand öffnet, verliert sie nicht. Sie gelten pro Browser-Tab, bis Sie sie aufheben.
 
 ## CSV-Export
 
