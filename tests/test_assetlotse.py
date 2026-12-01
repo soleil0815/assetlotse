@@ -510,6 +510,9 @@ class LabelTests(Base):
             as_text=True)
         self.assertIn(f'href="/gegenstaende/{a.id}/etikett.pdf"', html)
         self.assertNotIn("javascript", html)
+        for odd in ("asset_id=7", "_method=POST", "endpoint=x"):                # no error page either
+            self.assertEqual(self.c.get(f"/gegenstaende/{a.id}/etikett?{odd}").status_code, 200, odd)
+            self.assertEqual(self.c.get(f"/gegenstaende/etiketten?{odd}").status_code, 200, odd)
         self.login("mia")
         self.assertEqual(self.c.get(f"/gegenstaende/{a.id}/etikett").status_code, 403)
         self.assertEqual(self.c.get("/gegenstaende/etiketten").status_code, 403)

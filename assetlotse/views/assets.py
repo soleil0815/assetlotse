@@ -805,7 +805,7 @@ def export_csv():
 
 
 # ---------------------------------------------------------------- Labels (62 × 29 mm): print page and PDF
-# 2.11.0: the label dialog opens a print page (one label per printed page, portrait fixed – see
+# 2.11.0: the label dialog opens a print page (one label per printed page, portrait by default – see
 # templates/assets/labels_print.html); the PDF stays available as a download.
 
 def _label_footer() -> str:
