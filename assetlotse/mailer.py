@@ -18,7 +18,7 @@ import ssl
 import threading
 import time
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from email.message import EmailMessage
 from email.utils import formataddr, formatdate, make_msgid
 
@@ -283,8 +283,11 @@ def send_manual_reminder(loan: Loan) -> tuple[bool, str]:
 
 # ---------------------------------------------------------------- Daily reminders
 
-def _sent(loan_id: int, kind: str):
-    return MailLog.query.filter_by(loan_id=loan_id, kind=kind, status="sent")
+def _sent(loan_id: int, kind: str, since: date):
+    """Mails of this kind sent for the loan since the given day – only those of the current due date count: after an
+    extension the reminder comes again and the overdue notices start anew (audit 2026-12)."""
+    return MailLog.query.filter(MailLog.loan_id == loan_id, MailLog.kind == kind, MailLog.status == "sent",
+                                MailLog.created_at >= datetime.combine(since, datetime.min.time()))
 
 
 def collect_due(today: date | None = None) -> dict[int, dict]:
@@ -301,10 +304,11 @@ def collect_due(today: date | None = None) -> dict[int, dict]:
             continue
         bucket = per_user.setdefault(loan.user_id, {"user": loan.user, "due_soon": [], "overdue": []})
         days_left = (loan.due_at - today).days
-        if get_bool("mail_reminder") and 0 <= days_left <= rem_days and _sent(loan.id, "reminder").count() == 0:
+        if get_bool("mail_reminder") and 0 <= days_left <= rem_days \
+                and _sent(loan.id, "reminder", loan.due_at - timedelta(days=rem_days)).count() == 0:
             bucket["due_soon"].append(loan)
         elif get_bool("mail_overdue") and days_left < 0:
-            prev = _sent(loan.id, "overdue")
+            prev = _sent(loan.id, "overdue", loan.due_at)
             count = prev.count()
             if max_over and count >= max_over:
                 continue

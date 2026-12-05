@@ -1,6 +1,6 @@
 # AssetLotse
 
-**Version 2.12.0** – Änderungen siehe [CHANGELOG.md](CHANGELOG.md) (englisch). · [English version](README.md) · Entwickelt von [helfi.space](https://helfi.space)
+**Version 2.12.1** – Änderungen siehe [CHANGELOG.md](CHANGELOG.md) (englisch). · [English version](README.md) · Entwickelt von [helfi.space](https://helfi.space)
 
 Webbasierte Ausgabe und Rücknahme von Arbeitsmitteln in Institut und Büro: Laptops, USB-Sticks, externe Festplatten, Headsets, Beamer, Schlüssel, Diensthandys, Kabel … – alles, was ausgegeben und wieder zurückgegeben wird (kein Verbrauchsmaterial). Ziel: so einfach wie möglich. Anmeldung lokal oder über Active Directory (Windows Server oder Samba).
 
@@ -244,7 +244,7 @@ Für Dinge wie den **BitLocker-Wiederherstellungsschlüssel** eines Laptops, ein
 
 ## Etiketten drucken
 
-Für jeden Gegenstand erzeugt AssetLotse ein **Etikett als PDF im Format 62 × 29 mm** – passend z. B. für
+Für jeden Gegenstand druckt AssetLotse ein **Etikett im Format 62 × 29 mm** (Druckseite im Browser, auch als PDF) – passend z. B. für
 **Brother QL** (QL-820NWB, QL-700 …) mit DK-11209-Etiketten oder 62-mm-Endlosband. Auf dem Etikett stehen
 Bezeichnung, Kategorie/Modell und Seriennummer, ein **Barcode (Code 128)** mit der **Inventarnummer** und darunter
 die Nummer im Klartext; klein unten rechts eine **Fußzeile**, z. B. „Firma GmbH – IT · 0123 456789“.
@@ -547,7 +547,7 @@ Sicherheitslücken bitte nicht als Issue, sondern **vertraulich** melden – sie
 
 ## Datensicherung
 
-*Administration → Datensicherung.* Die Datenbank wird **jeden Tag automatisch gesichert** (Standard ab 2 Uhr nachts) – im laufenden Betrieb, ohne Anhalten. Jede Sicherung wird nach dem Schreiben auf Beschädigung geprüft. Aufbewahrt werden die **neuesten 10 täglichen Sicherungen** (einstellbar 1–100) – also 10 Tage, ältere werden automatisch gelöscht. Sicherungen von Hand (*Jetzt sichern*) und vor einer Wiederherstellung zählen nicht mit: Von ihnen bleiben die neuesten 5 erhalten. Zusätzlich sichert jede neue Version beim ersten Start (`…-vor-<Version>.db`); die drei neuesten davon bleiben erhalten – sie braucht, wer auf eine ältere Version zurückgeht. Sicherungen von Hand, vor einer Wiederherstellung und vor einem Update werden nach 30 Tagen gelöscht, damit gelöschte Daten nicht unbegrenzt in alten Sicherungen bleiben; die neueste Sicherung bleibt aber immer. Ist die automatische Sicherung abgeschaltet, gilt die eingestellte Anzahl für die Sicherungen von Hand (ohne Altersgrenze).
+*Administration → Datensicherung.* Die Datenbank wird **jeden Tag automatisch gesichert** (Standard ab 2 Uhr nachts) – im laufenden Betrieb, ohne Anhalten. Jede Sicherung wird nach dem Schreiben auf Beschädigung geprüft. Aufbewahrt werden die **neuesten 10 täglichen Sicherungen** (einstellbar 1–100) – also 10 Tage, ältere werden automatisch gelöscht. Sicherungen von Hand (*Jetzt sichern*) und vor einer Wiederherstellung zählen nicht mit: Von ihnen bleiben die neuesten 5 erhalten. Zusätzlich sichert jede neue Version beim ersten Start (`…-vor-<Version>.db`); die drei neuesten davon bleiben erhalten – sie braucht, wer auf eine ältere Version zurückgeht. Sicherungen von Hand, vor einer Wiederherstellung und vor einem Update werden nach 30 Tagen gelöscht, damit gelöschte Daten nicht unbegrenzt in alten Sicherungen bleiben; die neueste Sicherung bleibt aber immer. Ist die automatische Sicherung abgeschaltet, gilt die eingestellte Anzahl für die Sicherungen von Hand (ohne Altersgrenze). Direkt nach dem Einschalten füllen die neuesten Sicherungen von Hand ohne Altersgrenze die Plätze der noch fehlenden täglichen Sicherungen.
 
 - **Ablage:** `./data/backups` auf dem Server. Mit `ASSETLOTSE_BACKUP_DIR` lässt sich ein anderer Ordner einstellen, z. B. ein eingebundenes NAS-Laufwerk (in `docker-compose.override.yml` als zusätzliches Volume einbinden, z. B. `/mnt/nas/assetlotse:/backup`).
 - **„Jetzt sichern“** legt sofort eine Sicherung an (auch vor größeren Änderungen sinnvoll). Einzelne Sicherungen lassen sich herunterladen oder löschen.
@@ -684,7 +684,7 @@ assetlotse/
   proxy.py         Automatische Reverse-Proxy- und HTTPS-Erkennung
   netzone.py       Internes Netz oder Zugriff von außen (für die Zwei-Faktor-Regeln)
   lockout.py       Anmeldesperre nach Fehlversuchen
-  labels.py        Etiketten-PDF (62 × 29 mm) mit Code-128-Barcode, ohne Zusatzbibliothek
+  labels.py        Etiketten (62 × 29 mm, Druckseite und PDF) mit Code-128-Barcode, ohne Zusatzbibliothek
   i18n.py          Mehrsprachigkeit (Deutsch/Englisch), Sprachwahl, Datumsformate
   translations/    Deutsche Texte (de.json)
   views/           Seiten: main (inkl. Über/Lizenz, Sprachwahl), assets (Bestand, Fotos, Export, Etiketten),

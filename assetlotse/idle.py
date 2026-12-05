@@ -16,6 +16,7 @@ from __future__ import annotations
 import logging
 import os
 import time
+from datetime import datetime, timedelta
 from typing import Any
 
 from flask import (Blueprint, Flask, current_app, flash, g, has_request_context, jsonify, redirect, request, session,
@@ -75,7 +76,16 @@ def _hours(key: str, default: str = "") -> float:
 
 
 def limit_seconds(user: Any, internal: bool) -> int:
-    """The inactivity limit that applies to this user and connection (0 = none)."""
+    """The inactivity limit that applies to this user and connection (0 = none). Within a request computed once
+    (the session loader and the check before every request both need it)."""
+    memo = request.environ.setdefault("assetlotse.idle_limits", {}) if has_request_context() else {}
+    key = (getattr(user, "id", None), bool(internal))
+    if key not in memo:
+        memo[key] = _limit_seconds(user, internal)
+    return memo[key]
+
+
+def _limit_seconds(user: Any, internal: bool) -> int:
     limits = [_hours("session_idle_hours", env_default())]
     if user.is_admin:
         limits.append(_hours("session_idle_hours_admin"))
@@ -134,12 +144,23 @@ def check() -> Any:
     if request.endpoint in SKIP or not current_user.is_authenticated:
         return None
     from . import netzone
-    if g.pop("idle_from_cookie", False) and end_on_close():
+    from_cookie = g.pop("idle_from_cookie", False)
+    if from_cookie and end_on_close():
         log.info("Session of %s restored from the remember cookie, but sign-out on closing the browser is on – "
                  "sign in again", personal(current_user.username))
         return _sign_out(_("Please sign in again."))
     limit = limit_seconds(current_user, netzone.is_internal())
     now = int(time.time())
+    if from_cookie and limit:
+        # restored from the "stay signed in" cookie (session cookie lost): the time since the session was last used
+        # counts – otherwise the remember cookie alone outlasted the limit, e.g. the stricter one for administrators
+        # or from outside, and started the clock again (audit 2026-12)
+        from .sessions import TOUCH_AFTER, unused_since
+        before = unused_since()
+        if before is not None and datetime.now() - before > timedelta(seconds=limit) + TOUCH_AFTER:
+            log.info("Session of %s signed out after %d minutes of inactivity (remember cookie)",
+                     personal(current_user.username), (datetime.now() - before).total_seconds() // 60)
+            return _sign_out(_("You have been signed out automatically after a period of inactivity."))
     seen = session.get(SEEN)
     if limit and isinstance(seen, int) and now - seen > limit:
         log.info("Session of %s signed out after %d minutes of inactivity", personal(current_user.username),

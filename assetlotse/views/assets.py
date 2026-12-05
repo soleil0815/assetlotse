@@ -415,10 +415,10 @@ def suggest():
     for a in assets[:SUGGEST_LIMIT]:
         item = {"id": a.id, "name": a.name, "category": a.category or "",
                 "numbers": " · ".join(x for x in (a.inventory_no, a.serial_number) if x),
-                "available": a.available, "quantity": a.quantity,
+                "available": a.free, "quantity": a.quantity, "lendable": a.lendable,
                 "url": url_for("assets.detail", asset_id=a.id)}
         if purpose == "theke":
-            item["can_issue"] = a.available > 0 and (borrower is None or borrower.can_borrow(a))
+            item["can_issue"] = a.free > 0 and (borrower is None or borrower.can_borrow(a))
         items.append(item)
     return _json({"items": items, "more": len(assets) > SUGGEST_LIMIT})
 
@@ -802,7 +802,7 @@ def export_csv():
         holders = ", ".join(sorted(l.user.name for l in a.active_loans))
         w.writerow([cell(v) for v in [a.id, a.name, a.category, a.manufacturer, a.model, a.serial_number,
                                       a.inventory_no, a.location, a.group.name if a.group else _("General"),
-                                      a.quantity, a.available, holders]])
+                                      a.quantity, a.free, holders]])
     return Response("﻿" + buf.getvalue(), mimetype="text/csv",
                     headers={"Content-Disposition": "attachment; filename=" + (
                         "assetlotse-inventory.csv" if get_locale() == "en" else "assetlotse-bestand.csv")})

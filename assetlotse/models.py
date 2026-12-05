@@ -268,6 +268,12 @@ class Asset(db.Model):
         return not (self.group is not None and self.group.no_lending)
 
     @property
+    def free(self) -> int:
+        """Pieces that can be issued now: 0 for "No lending" – like the filter "available", the dashboard and the
+        desk (CSV, detail page and search suggestions used to count them as available; audit 2026-12)."""
+        return self.available if self.lendable else 0
+
+    @property
     def image(self) -> str:
         from flask import url_for
         return url_for("assets.image", filename=self.image_file) if self.image_file else ""

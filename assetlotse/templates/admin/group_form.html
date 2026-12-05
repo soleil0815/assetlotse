@@ -6,17 +6,19 @@
 <div class="page-head"><div><div class="eyebrow">{{ _("Group") }}</div><h1>{{ _("Create group") if is_new else group.name }}</h1></div></div>
 <form method="post">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {# after an error: show what was entered, not the stored state (audit 2026-12) #}
+  {% set fe = request.form if request.method == "POST" else none %}
   <div class="split">
     <section class="card card-pad">
       <div class="form-grid">
-        <div class="field span-5"><label for="f-name">{{ _("Name") }}</label><input id="f-name" type="text" name="name" value="{{ group.name or '' }}" required></div>
-        <div class="field span-1"><label for="f-color">{{ _("Colour") }}</label><input id="f-color" class="swatch-input" type="color" name="color" value="{{ group.color or '#1f6a86' }}"></div>
-        <div class="field span-6"><label for="f-description">{{ _("Description") }}</label><input id="f-description" type="text" name="description" value="{{ group.description or '' }}"></div>
+        <div class="field span-5"><label for="f-name">{{ _("Name") }}</label><input id="f-name" type="text" name="name" value="{{ fe.get('name', '') if fe else (group.name or '') }}" required></div>
+        <div class="field span-1"><label for="f-color">{{ _("Colour") }}</label><input id="f-color" class="swatch-input" type="color" name="color" value="{{ fe.get('color') or '#1f6a86' if fe else (group.color or '#1f6a86') }}"></div>
+        <div class="field span-6"><label for="f-description">{{ _("Description") }}</label><input id="f-description" type="text" name="description" value="{{ fe.get('description', '') if fe else (group.description or '') }}"></div>
         <div class="field span-6"><label for="f-ldap-dn">{{ _("AD group (optional)") }}</label>
-          <input id="f-ldap-dn" class="mono" type="text" name="ldap_dn" value="{{ group.ldap_dn or '' }}" placeholder="{{ _('Dept-IT  or  CN=Dept-IT,OU=Groups,DC=institute,DC=local') }}">
+          <input id="f-ldap-dn" class="mono" type="text" name="ldap_dn" value="{{ fe.get('ldap_dn', '') if fe else (group.ldap_dn or '') }}" placeholder="{{ _('Dept-IT  or  CN=Dept-IT,OU=Groups,DC=institute,DC=local') }}">
           <div class="hint">{{ _("Name or DN of an AD group. Its members are automatically assigned to this group when they sign in (and removed again when they leave).") }}</div></div>
         <div class="field span-6">
-          <label class="check"><input type="checkbox" name="no_lending" value="1" {{ "checked" if group.no_lending }}> <b>{{ _("No lending") }}</b></label>
+          <label class="check"><input type="checkbox" name="no_lending" value="1" {{ "checked" if (('no_lending' in fe) if fe else group.no_lending) }}> <b>{{ _("No lending") }}</b></label>
           <div class="hint">{{ _("Items of this group are never issued – not at the issue desk, not from the inventory and not by self-checkout. The desk does not offer them at all. Items already issued can still be returned.") }}</div></div>
       </div>
     </section>
@@ -25,7 +27,7 @@
       <input type="search" aria-label="{{ _('Filter members') }}" placeholder="{{ _('Filter …') }}" data-filter-list="#members" class="u-mb-12">
       <div id="members" class="u-maxh-420 u-oy-auto">
         {% for u in users %}
-        <label class="check" data-filter-item><input type="checkbox" name="members" value="{{ u.id }}" {{ "checked" if u in group.users }}>
+        <label class="check" data-filter-item><input type="checkbox" name="members" value="{{ u.id }}" {{ "checked" if ((u.id|string in fe.getlist('members')) if fe else u in group.users) }}>
           <span>{{ u.name }} <small class="muted">{{ u.username }}{% if u.auth_source == "ldap" %} · AD{% endif %}</small></span>
           <span class="u-ml-auto">{{ role_badge(u) }}</span></label>
         {% endfor %}

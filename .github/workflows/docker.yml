@@ -54,7 +54,10 @@ permissions: {}
 
 concurrency:
   # one WRITING run at a time (release, security update, relock); everything else – checks, pull requests,
-  # scans, the base check – runs on its own, so it can never push a waiting release out of the queue
+  # scans, the base check – runs on its own, so it can never push a waiting release out of the queue.
+  # Caveat: GitHub keeps at most ONE waiting run per group – a newer one cancels it. The Tuesday cron joins the group
+  # every week (only patch day does anything), so at 04:17 UTC it can push out a release that is waiting behind
+  # another writing run, and a release started then can push out a waiting patch-day run (audit 2026-12).
   group: ${{ (github.event.schedule == '17 4 * * 2' || inputs.mode == 'release' || inputs.mode == 'security-update' || inputs.mode == 'relock') && 'docker-release' || format('docker-other-{0}', github.run_id) }}
   cancel-in-progress: false
 
@@ -245,13 +248,14 @@ jobs:
           elif [ "$KIND" = security ]; then
             ! incomplete || repair
             # same program as the release: only lock files, changelog, README, tests and CI may differ
-            # (docs/ goes into the image – the manuals are shown under Help – so only docs/README.md is left out)
+            # (docs/ goes into the image – the manuals are shown under Help – so only docs/README.md and the manual
+            # sources in docs/manual, which .dockerignore keeps out, are left out; .zap holds only the ZAP scan rules)
             git rev-parse -q --verify "refs/tags/v${version}" >/dev/null && [ "$VERSION_EXISTS" = true ] \
               || { echo "::error title=Security update::${version} is not released yet – release it first (Run workflow → release)"; exit 1; }
             changed="$(git diff --name-only "v${version}" HEAD -- . ':(exclude)requirements.txt' \
               ':(exclude)build/debian-packages.lock' ':(exclude)build/debian-packages.arm64.lock' \
               ':(exclude)CHANGELOG.md' ':(exclude)README.md' \
-              ':(exclude)README.de.md' ':(exclude)README.en.md' ':(exclude)docs/README.md' ':(exclude)tests' ':(exclude)scripts' \
+              ':(exclude)README.de.md' ':(exclude)README.en.md' ':(exclude)docs/README.md' ':(exclude)docs/manual' ':(exclude).zap' ':(exclude)tests' ':(exclude)scripts' \
               ':(exclude).github' ':(exclude)Dockerfile' ':(exclude).trivyignore' ':(exclude).gitignore')"
             if ! diff -q <(git show "v${version}:Dockerfile" | grep -vE '^ARG (PYTHON_IMAGE|PIP_VERSION)=') \
                          <(grep -vE '^ARG (PYTHON_IMAGE|PIP_VERSION)=' Dockerfile) >/dev/null; then
@@ -462,11 +466,14 @@ jobs:
           set -uo pipefail
           d="${RUNNER_TEMP}/published"; mkdir -p "$d"
           lock=build/debian-packages.lock; [ "$ARCH" = amd64 ] || lock="build/debian-packages.${ARCH}.lock"
-          if ! list="$(gh api "repos/${GITHUB_REPOSITORY}/releases?per_page=30" \
+          # all releases (paged), read back to the first one older than the exception period (35 days, scripts/ci.py
+          # GRACE_DAYS): a version that this one still has is older than the period anyway – no exception
+          if ! list="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/releases?per_page=100" \
                 --jq '.[] | select((.draft or .prerelease) | not) | .tag_name + " " + .published_at')"; then
             echo "::warning title=Temporary exceptions::the list of releases could not be read (GitHub API) – strict scan"
             exit 0
           fi
+          cutoff="$(date -u -d '36 days ago' +%Y-%m-%d)"
           n=0
           printf '%s\n' "$list" | sort -k2 -r | while read -r tag when; do
             case "$tag" in v[0-9]*) ;; *) continue;; esac
@@ -476,9 +483,11 @@ jobs:
               printf '%s' "$tag" > "$d/$n/tag"; printf '%s' "$when" > "$d/$n/date"
               echo "${n}: ${tag} (${when})"
               n=$((n + 1))
+              [ "${when%%T*}" \> "$cutoff" ] || break      # older than the period: enough read
             else
-              echo "::warning title=Temporary exceptions::${tag}: package lists could not be read – older releases are not counted"
-              rm -rf "${d:?}/$n"; break
+              # unknown what lies behind: no exception for versions all read releases have (scripts/ci.py)
+              echo "::warning title=Temporary exceptions::${tag}: package lists could not be read – no exception for versions older releases may have"
+              rm -rf "${d:?}/$n"; : > "$d/incomplete"; break
             fi
           done
           exit 0

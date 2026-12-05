@@ -303,7 +303,7 @@ def update_accounts(people, complete: bool, now: datetime | None = None) -> tupl
                     user.role, user.manages_all = old_role, old_all
                     stats["roles_kept"].append(user.username)
             log.warning("AD sync: downgrade of %s not applied (%s) – check the AD rules",
-                        ", ".join(stats["roles_kept"]), "many at once" if mass else "no administrator left")
+                        personal(", ".join(stats["roles_kept"])), "many at once" if mass else "no administrator left")
 
     # 4) No longer in AD: deactivate – or only after confirmation
     active_missing = [u for u in missing if u.active]

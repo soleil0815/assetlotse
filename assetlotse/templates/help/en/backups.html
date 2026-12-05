@@ -1,7 +1,7 @@
 {% if not f.backup_supported %}
 <p><b>This installation does not use an SQLite database</b>, so the built-in backup is not available. Back up the database with the database server's tools (e.g. <code>mysqldump</code> or <code>pg_dump</code>) and also the <code>./data</code> folder – above all the <code>secret_key</code> file.</p>
 {% else %}
-<p>Under <span class="ui">Administration → Backup</span> the database <code>assetlotse.db</code> is {% if f.backup_enabled %}backed up <b>automatically every day</b> from {{ "%02d"|format(f.backup_hour) }}:00{% else %}currently <b>not backed up automatically</b> – switch on <span class="ui">Back up automatically every day</span>{% endif %}. This runs while AssetLotse is in use, and every backup is checked for corruption. {% if f.backup_keep == 1 %}Only the newest daily backup is kept{% else %}The newest <b>{{ f.backup_keep }}</b> daily backups are kept{% endif %} (adjustable 1–100); older ones are deleted. Manual and before-restore backups do not count: of them, the newest 5 are kept, and of the backups before an update the newest 3 – each for at most 30 days. With automatic backups switched off, the number applies to the manual backups (no age limit). The newest backup is never deleted automatically.</p>
+<p>Under <span class="ui">Administration → Backup</span> the database <code>assetlotse.db</code> is {% if f.backup_enabled %}backed up <b>automatically every day</b> from {{ "%02d"|format(f.backup_hour) }}:00{% else %}currently <b>not backed up automatically</b> – switch on <span class="ui">Back up automatically every day</span>{% endif %}. This runs while AssetLotse is in use, and every backup is checked for corruption. {% if f.backup_keep == 1 %}Only the newest daily backup is kept{% else %}The newest <b>{{ f.backup_keep }}</b> daily backups are kept{% endif %} (adjustable 1–100); older ones are deleted. Manual and before-restore backups do not count: of them, the newest 5 are kept, and of the backups before an update the newest 3 – each for at most 30 days. With automatic backups switched off, the number applies to the manual backups (no age limit). Right after switching them on, until there are that many daily backups, the newest manual backups fill the gap regardless of age. The newest backup is never deleted automatically.</p>
 {% endif %}
 <ul>
   <li><span class="ui">Back up now</span> creates a backup immediately – useful before major changes or an update.</li>
@@ -16,4 +16,4 @@
 docker compose run --rm assetlotse flask --app wsgi list-backups
 docker compose run --rm assetlotse flask --app wsgi restore-backup FILENAME.db
 docker compose start assetlotse</code></pre>
-<p>Anything that happened after the backup was taken is lost.</p>
+<p>Anything that happened after the backup was taken is lost. Everyone has to sign in again afterwards.</p>

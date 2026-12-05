@@ -274,7 +274,9 @@ class SendTests(MailBase):
         set_setting("mail_overdue_max", "2")
         db.session.commit()
         today = date.today()
-        l = self.loan(self.lena, self.asset(), today - timedelta(days=1))
+        # overdue for 10 days: the backdated notices below still belong to this due date (audit 2026-12: notices of
+        # an earlier due date no longer count)
+        l = self.loan(self.lena, self.asset(), today - timedelta(days=10))
         mailer.run_notifications(today)
         self.assertEqual(len(self.smtp.messages), 1)
         mailer.run_notifications(today + timedelta(days=3))   # too early for a repeat

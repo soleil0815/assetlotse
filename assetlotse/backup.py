@@ -191,10 +191,19 @@ def list_backups() -> list[dict]:
     return items
 
 
+def _recently_enabled(keep: int, now: datetime) -> bool:
+    try:
+        since = datetime.fromisoformat(get_setting("backup_enabled_since") or "")
+    except ValueError:
+        return False
+    return now - since < timedelta(days=keep)
+
+
 def rotate(keep: int | None = None, now: datetime | None = None) -> int:
     """Delete what is no longer kept: automatic backups beyond the newest ``keep``; manual, "before restore" and
     "before update" backups beyond their own number or older than 30 days. With the automatic backups switched off,
-    the manual ones are the only backups: then ``keep`` applies to them instead (no age limit). The newest backup of
+    the manual ones are the only backups: then ``keep`` applies to them instead (no age limit); right after switching
+    them on, the newest manual ones fill the places of the daily backups that do not exist yet. The newest backup of
     all always stays."""
     from .models import get_bool
     keep = keep_count() if keep is None else keep
@@ -207,6 +216,10 @@ def rotate(keep: int | None = None, now: datetime | None = None) -> int:
     kept |= {i["name"] for i in upgrade[:KEEP_UPGRADE] if i["created"] >= young}
     if get_bool("backup_enabled"):
         kept |= {i["name"] for i in other[:KEEP_OTHER] if i["created"] >= young}
+        # Just switched on (within ``keep`` days): the newest manual ones stand in for the daily backups that do not
+        # exist yet, regardless of age – switching on must not wipe the manual history at once (audit 2026-12)
+        if _recently_enabled(keep, now or datetime.now()):
+            kept |= {i["name"] for i in other[:max(0, keep - len(auto))]}
     else:
         kept |= {i["name"] for i in other[:keep]}
     if items:
@@ -270,6 +283,11 @@ def restore_backup(name: str) -> Path | None:
     t = sqlite3.connect(str(target), timeout=30)
     try:
         s.backup(t)
+        # Sign-ins are not restored: a session ended after the backup (signed out, "Sign out everywhere") must not
+        # come back to life with it – everyone signs in again (audit 2026-12)
+        if t.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='user_sessions'").fetchone():
+            t.execute("DELETE FROM user_sessions")
+            t.commit()
     finally:
         s.close()
         t.close()

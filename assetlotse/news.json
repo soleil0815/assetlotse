@@ -2,6 +2,34 @@
   "_info": "Neuigkeiten in der App (Seite /neuigkeiten). Pro Version kurze Einträge für die Menschen, die AssetLotse benutzen – nicht das technische CHANGELOG. kind: feature | security | fix. audience: all | manager | admin (wer es sieht; Admins sehen alles). Neueste zuerst.",
   "entries": [
     {
+      "version": "2.12.1",
+      "date": "2026-12-05",
+      "kind": "security",
+      "audience": "all",
+      "de": {
+        "title": "Code-Audit: Korrekturen",
+        "text": "Eine Abmeldung beendet jetzt auch die Anmeldung, die vor dem nachträglichen Bestätigen des zweiten Faktors bestand, und „Angemeldet bleiben“ hält nicht länger als die strengere Frist für Administratoren oder für Zugriffe von außen. Nach dem Wiederherstellen einer Sicherung melden sich alle neu an. Nach einer Verlängerung kommen Erinnerung und Mahnungen wieder zum neuen Rückgabedatum. Gegenstände mit „Kein Verleih“ erscheinen nirgends mehr als verfügbar. Außerdem: Formulare für Benutzer und Gruppen behalten die Eingaben nach einem Fehler, Meldungen verdecken die Kopfleiste nicht mehr, und an der Rückgabe steht die Inventarnummer dabei."
+      },
+      "en": {
+        "title": "Code audit: fixes",
+        "text": "Signing out now also ends the sign-in that existed before the second factor was confirmed later, and “Stay signed in” no longer lasts longer than the stricter limit for administrators or for access from outside. After a backup is restored, everyone signs in again. After an extension, the reminder and overdue notices come again for the new due date. Items with “No lending” are no longer shown as available anywhere. Also: the user and group forms keep what was typed after an error, messages no longer cover the top bar, and the return list shows the inventory number."
+      }
+    },
+    {
+      "version": "2.12.1",
+      "date": "2026-12-05",
+      "kind": "fix",
+      "audience": "admin",
+      "de": {
+        "title": "Datensicherung: Einschalten löscht keine Sicherungen von Hand mehr",
+        "text": "Wer die tägliche Sicherung einschaltet, verliert seine älteren Sicherungen von Hand nicht mehr sofort: Bis es so viele tägliche Sicherungen gibt wie eingestellt, füllen die neuesten Sicherungen von Hand die Lücke."
+      },
+      "en": {
+        "title": "Backups: switching on no longer deletes manual backups",
+        "text": "Switching on the daily backup no longer removes older manual backups at once: until there are as many daily backups as set, the newest manual backups fill the gap."
+      }
+    },
+    {
       "version": "2.12.0",
       "date": "2026-12-01",
       "kind": "feature",

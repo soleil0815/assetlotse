@@ -3,6 +3,8 @@
 {% block title %}{{ _("New user") if is_new else user.name }}{% endblock %}
 {% block content %}
 {% set ldap_user = user.auth_source == "ldap" and not is_new %}
+{# after an error: show what was entered, not the stored state (audit 2026-12) #}
+{% set fe = request.form if request.method == "POST" else none %}
 <a href="{{ url_for('admin.users') }}" class="btn ghost sm u-mb-14">{{ icon("arrow-left") }} {{ _p("plural", "Users") }}</a>
 <div class="page-head">
   <div><div class="eyebrow">{{ _("New local user") if is_new else (_("AD user") if ldap_user else _("Local user")) }}</div>
@@ -20,35 +22,35 @@
       {% endif %}
       <div class="form-grid">
         <div class="field span-3"><label for="f-username">{{ _("Username") }}</label>
-          <input id="f-username" type="text" name="username" value="{{ user.username or '' }}" required>
+          <input id="f-username" type="text" name="username" value="{{ fe.get('username', '') if fe else (user.username or '') }}" required>
           {% if ldap_user %}<div class="hint">{{ _("AD account: only change this to move an old account aside (e.g. “anna-old”) when the name has been reassigned to a different person in AD. The link to the original AD person is kept.") }}</div>{% endif %}</div>
-        <div class="field span-3"><label for="f-display-name">{{ _("Display name") }}</label><input id="f-display-name" type="text" name="display_name" value="{{ user.display_name or '' }}"></div>
-        <div class="field span-6"><label for="f-email">{{ _("Email") }}</label><input id="f-email" type="email" name="email" value="{{ user.email or '' }}"></div>
+        <div class="field span-3"><label for="f-display-name">{{ _("Display name") }}</label><input id="f-display-name" type="text" name="display_name" value="{{ fe.get('display_name', '') if fe else (user.display_name or '') }}"></div>
+        <div class="field span-6"><label for="f-email">{{ _("Email") }}</label><input id="f-email" type="email" name="email" value="{{ fe.get('email', '') if fe else (user.email or '') }}"></div>
         <div class="field span-3"><label for="f-role">{{ _("Role") }}</label>
           <select id="f-role" name="role" {{ "disabled" if ldap_user }}>
-            {% for k, v in ROLES.items() %}<option value="{{ k }}" {{ 'selected' if user.role == k }}>{{ v }}</option>{% endfor %}
+            {% for k, v in ROLES.items() %}<option value="{{ k }}" {{ 'selected' if (fe.get('role', user.role) if fe else user.role) == k }}>{{ v }}</option>{% endfor %}
           </select>
           <div class="hint">{{ _("Staff member: sees their items · Manager: inventory &amp; issuing for their groups · Administrator: everything") }}</div></div>
         {% if not ldap_user %}
-        <div class="field span-3"><label for="f-password">{{ _("Password") if is_new else _("New password") }}</label>
+        <div class="field span-3"><label for="f-password">{{ _("Password") if is_new else _("New password") }} <small>{{ _("(at least {n} characters)", n=10) }}</small></label>
           <input id="f-password" type="password" name="password" minlength="10" autocomplete="new-password" {{ "required" if is_new }}
                  placeholder="{{ '' if is_new else _('leave empty = unchanged') }}"></div>
         {% endif %}
       </div>
-      <label class="check"><input type="checkbox" name="email_notifications" value="1" {{ "checked" if user.email_notifications is none or user.email_notifications }}>
+      <label class="check"><input type="checkbox" name="email_notifications" value="1" {{ "checked" if (('email_notifications' in fe) if fe else (user.email_notifications is none or user.email_notifications)) }}>
         <span>{{ _("Email notifications") }}<small class="muted">{{ _("Confirmations, reminders and overdue notices to the stored address.") }}</small></span></label>
-      <label class="check"><input type="checkbox" name="active" value="1" {{ "checked" if user.active }}>
+      <label class="check"><input type="checkbox" name="active" value="1" {{ "checked" if (('active' in fe) if fe else user.active) }}>
         <span>{{ _("Account active") }}<small class="muted">{{ _("Locked accounts cannot sign in or receive anything.") }}</small></span></label>
     </section>
 
     <section class="card card-pad">
       <h3 class="u-mb-6">{{ _("Groups") }}</h3>
       <p class="muted u-fs-13_5">{{ _("Determines which items someone may receive (staff) or manage (managers). General items (without a group) are managed by every manager.") }}</p>
-      <label class="check u-mb-12"><input type="checkbox" name="manages_all" value="1" {{ "checked" if user.manages_all }}>
+      <label class="check u-mb-12"><input type="checkbox" name="manages_all" value="1" {{ "checked" if (('manages_all' in fe) if fe else user.manages_all) }}>
         <span>{{ _("Manages the entire inventory (all groups)") }}<small class="muted">{{ _("Only for the role manager. Without this box a manager only manages their groups – even if all their groups are taken away (e.g. via Active Directory).") }}</small></span></label>
       <div class="chips">
         {% for g in groups %}
-        <label class="chip"><input type="checkbox" name="groups" value="{{ g.id }}" {{ "checked" if g in user.groups }}>
+        <label class="chip"><input type="checkbox" name="groups" value="{{ g.id }}" {{ "checked" if ((g.id|string in fe.getlist('groups')) if fe else g in user.groups) }}>
           <span class="dot grp-{{ g.id }}"></span>{{ g.name }}{% if g.ldap_dn %} <small class="muted">AD</small>{% endif %}</label>
         {% else %}
         <p class="muted">{{ _("No groups yet.") }} <a href="{{ url_for('admin.group_new') }}">{{ _("Create group →") }}</a></p>

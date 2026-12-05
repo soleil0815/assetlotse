@@ -2,6 +2,48 @@
 
 The current version is shown at the bottom left of the sidebar after signing in.
 
+## 2.12.1 – 2026-12-05
+
+Code audit 2026-12 (changes 2.9.1 → 2.12.0, plus a review of operation and logic of the whole program).
+
+**Security**
+- **Server-side sessions:** confirming the second factor later (step-up) started a new session but left the previous
+  one of the same browser behind – a copy of the cookie taken before outlived *Sign out*. Signing in again in the same
+  browser now replaces its session.
+- **"Stay signed in" no longer outlasts the stricter inactivity limit** for administrators or for access from
+  outside: the remember cookie alone signed in again after the limit and restarted the clock. It now counts the time
+  since the session was last used and signs out with the usual message.
+- **Restoring a backup signs everyone out:** the sessions table came back with the backup, so a session that had been
+  signed out after the backup was valid again. After a restore everyone signs in again.
+- The "stay signed in" cookie is sent with `SameSite=Lax` like the session cookie.
+- Diagnostic package: names in the warning "AD sync: downgrade of … not applied" are marked as personal and replaced.
+
+**Fixed**
+- **Switching on the daily backup no longer deletes the manual backups at once.** For as many days as daily backups
+  are kept, the newest manual backups fill the places of the missing daily ones regardless of age (with automatic backups off the number
+  applied to them without an age limit – switching on removed all but the newest immediately).
+- **Reminders and overdue notices after an extension:** they were counted over the whole loan, so after an extension
+  no reminder came before the new due date, and the maximum of overdue notices stayed used up. Only mails for the
+  current due date count now.
+- **"No lending" items are no longer shown as available** in the CSV export (column *Available*), on the detail page
+  and in the search suggestions (now marked "no lending").
+- Administration: after an error (user name or group name taken) the user and group forms keep what was typed in.
+- Messages no longer cover the top bar (desktop: below it; phone: at the bottom).
+- Issue desk, return: the list of open loans for a search shows the inventory number, so equal items can be told apart.
+- Item page: the return button in the history has a text; password fields name the minimum length; the "+ Item"
+  button has a name for screen readers on phones; e-mail settings show neutral examples ("e.g. mail.example.org").
+- Small screens: long examples (AD user filter) no longer widen the page; the dashboard figures use two columns; the
+  icon on error pages has its normal size.
+- Docs: a sign-in expires after 14 days *without use* (not at most 14 days); the README describes the label print
+  page.
+
+**CI**
+- Temporary Trivy exception: all releases are read (paged) back to the first one older than the period; if a release
+  cannot be read, versions the newer releases all have get no exception (before, with many releases or a read error
+  the period started again with every release).
+- Security update: changes in `docs/manual` (manual sources, not in the image) and `.zap` no longer count as program
+  changes.
+
 ## 2.12.0 – 2026-12-01
 
 **New**

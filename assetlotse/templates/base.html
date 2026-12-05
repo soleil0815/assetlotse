@@ -93,7 +93,7 @@
       <a class="icon-btn help-btn" href="{{ help_url_for() }}" title="{{ _('Help for this page') }}" aria-label="{{ _('Help') }}">{{ icon("help") }}</a>
       {{ lang_switch() }}
       {% if current_user.is_manager %}
-      <a class="btn primary sm" href="{{ url_for('assets.create') }}">{{ icon("plus") }} <span>{{ _("Item") }}</span></a>
+      <a class="btn primary sm" href="{{ url_for('assets.create') }}" aria-label="{{ _('Add item') }}">{{ icon("plus") }} <span>{{ _("Item") }}</span></a>
       {% endif %}
       <details class="user-menu">
         <summary aria-label="{{ _('User menu') }}"><span class="avatar">{{ current_user.initials }}</span></summary>
