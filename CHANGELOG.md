@@ -11,16 +11,16 @@ Code audit 2026-12 (changes 2.9.1 → 2.12.0, plus a review of operation and log
   one of the same browser behind – a copy of the cookie taken before outlived *Sign out*. Signing in again in the same
   browser now replaces its session.
 - **"Stay signed in" no longer outlasts the stricter inactivity limit** for administrators or for access from
-  outside: the remember cookie alone signed in again after the limit and restarted the clock. A session unused for
-  longer than the limit that applies to the person is now ended on the server too.
+  outside: the remember cookie alone signed in again after the limit and restarted the clock. It now counts the time
+  since the session was last used and signs out with the usual message.
 - **Restoring a backup signs everyone out:** the sessions table came back with the backup, so a session that had been
   signed out after the backup was valid again. After a restore everyone signs in again.
 - The "stay signed in" cookie is sent with `SameSite=Lax` like the session cookie.
 - Diagnostic package: names in the warning "AD sync: downgrade of … not applied" are marked as personal and replaced.
 
 **Fixed**
-- **Switching on the daily backup no longer deletes the manual backups at once.** Until there are as many daily
-  backups as set, the newest manual backups fill the gap regardless of age (with automatic backups off the number
+- **Switching on the daily backup no longer deletes the manual backups at once.** For as many days as daily backups
+  are kept, the newest manual backups fill the places of the missing daily ones regardless of age (with automatic backups off the number
   applied to them without an age limit – switching on removed all but the newest immediately).
 - **Reminders and overdue notices after an extension:** they were counted over the whole loan, so after an extension
   no reminder came before the new due date, and the maximum of overdue notices stayed used up. Only mails for the

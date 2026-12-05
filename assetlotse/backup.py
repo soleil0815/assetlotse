@@ -191,6 +191,14 @@ def list_backups() -> list[dict]:
     return items
 
 
+def _recently_enabled(keep: int, now: datetime) -> bool:
+    try:
+        since = datetime.fromisoformat(get_setting("backup_enabled_since") or "")
+    except ValueError:
+        return False
+    return now - since < timedelta(days=keep)
+
+
 def rotate(keep: int | None = None, now: datetime | None = None) -> int:
     """Delete what is no longer kept: automatic backups beyond the newest ``keep``; manual, "before restore" and
     "before update" backups beyond their own number or older than 30 days. With the automatic backups switched off,
@@ -208,9 +216,10 @@ def rotate(keep: int | None = None, now: datetime | None = None) -> int:
     kept |= {i["name"] for i in upgrade[:KEEP_UPGRADE] if i["created"] >= young}
     if get_bool("backup_enabled"):
         kept |= {i["name"] for i in other[:KEEP_OTHER] if i["created"] >= young}
-        # Just switched on: until there are ``keep`` daily backups, the newest manual ones stand in for the missing
-        # ones regardless of age – switching on must not wipe the manual history at once (audit 2026-12)
-        kept |= {i["name"] for i in other[:max(0, keep - len(auto))]}
+        # Just switched on (within ``keep`` days): the newest manual ones stand in for the daily backups that do not
+        # exist yet, regardless of age – switching on must not wipe the manual history at once (audit 2026-12)
+        if _recently_enabled(keep, now or datetime.now()):
+            kept |= {i["name"] for i in other[:max(0, keep - len(auto))]}
     else:
         kept |= {i["name"] for i in other[:keep]}
     if items:

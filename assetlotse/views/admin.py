@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import logging
 import os
+from datetime import datetime
 
 from flask import Blueprint, abort, current_app, flash, redirect, render_template, request, send_file, session, url_for
 from flask_login import current_user
@@ -310,6 +311,8 @@ def retention_run():
 def backups():
     from .. import backup
     if request.method == "POST":
+        if form_bool("backup_enabled") and not get_bool("backup_enabled"):
+            set_setting("backup_enabled_since", datetime.now().isoformat(timespec="seconds"))   # see backup.rotate
         set_setting("backup_enabled", form_bool("backup_enabled"))
         set_setting("backup_keep", min(backup.KEEP_MAX, max(backup.KEEP_MIN, form_int("backup_keep", 10, 1))))
         hour = form_int("backup_hour", 2, 0)

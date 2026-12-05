@@ -70,7 +70,21 @@ class SessionAudit(BaseCase):
         self.assertEqual(sessions.count(admin), 0)            # ended according to count()
         # only the remember cookie (session cookie deleted):
         thief = self.copy(a, "remember_token")
+        r = thief.get("/", follow_redirects=True)
+        self.assertIn("nach längerer Inaktivität automatisch abgemeldet", r.get_data(as_text=True))
         self.assertFalse(self.signed_in(thief), "the remember cookie bypasses the admin inactivity limit")
+        self.assertEqual(UserSession.query.count(), 0)          # the session is ended on the server
+
+    def test_a_recent_session_survives_the_remember_cookie_path(self):
+        set_setting("session_idle_hours_admin", "0.25")
+        db.session.commit()
+        self.make_user("chef", role="admin")
+        a = self.app.test_client()
+        a.post("/login", data={"username": "chef", "password": "geheim123", "remember": "1"})
+        row = UserSession.query.one()
+        row.last_seen = datetime.now() - timedelta(minutes=10)   # within the limit
+        db.session.commit()
+        self.assertTrue(self.signed_in(self.copy(a, "remember_token")))
 
 
 import logging  # noqa: E402
@@ -103,6 +117,17 @@ class BackupAudit(unittest.TestCase):
         backup.rotate()
         names = [i["name"] for i in backup.list_backups()]
         self.assertEqual(sum("manuell" in n for n in names), 1)     # only the one younger than 30 days
+
+    def test_manual_backups_stand_in_only_right_after_switching_on(self):
+        set_setting("backup_enabled", "1")
+        set_setting("backup_keep", "10")
+        set_setting("backup_enabled_since", (datetime.now() - timedelta(days=11)).isoformat())
+        db.session.commit()
+        now = datetime.now()
+        for m in range(4):                       # no daily backups (e.g. the scheduler is off): the 30 days apply
+            backup.create_backup("-manuell", now - timedelta(days=20 * m + 1), rotate_after=False)
+        backup.rotate()
+        self.assertEqual(sum("manuell" in i["name"] for i in backup.list_backups()), 2)
 
     def test_restore_does_not_revive_a_signed_out_session(self):
         from flask import g
@@ -295,7 +320,7 @@ class UsabilityAudit(_Base):
     def test_messages_do_not_cover_the_top_bar(self):
         css = (Path(__file__).resolve().parent.parent / "assetlotse" / "static" / "css" / "app.css").read_text()
         self.assertIn(".flashes { position: fixed; right: 22px; top: 76px;", css)
-        self.assertIn("top: auto; bottom: 16px; }", css)
+        self.assertIn(".flashes { left: 16px; right: 16px; max-width: none; top: 70px; }", css)
 
 
 class CookieAudit(_Base):

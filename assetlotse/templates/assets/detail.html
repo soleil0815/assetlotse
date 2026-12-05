@@ -192,7 +192,7 @@
         <form method="post" action="{{ url_for('loans.give_back', loan_id=loan.id) }}">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <input type="hidden" name="next" value="{{ url_for('assets.detail', asset_id=asset.id) }}">
-          <button class="btn sm">{{ icon("return") }} {{ _("Return") }}</button></form>
+          <button class="btn sm">{{ icon("return") }} {{ _p("verb", "Return") }}</button></form>
         {% endif %}
       </div>
       {% else %}

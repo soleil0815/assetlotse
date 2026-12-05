@@ -48,7 +48,7 @@ SETTINGS_SHOW = {
     "ldap_cache_setup_confirmed", "ldap_cache_synced_at", "ldap_cache_attempt_at", "mail_enabled", "smtp_port",
     "smtp_security", "smtp_verify_cert", "mail_on_loan", "mail_on_return", "mail_reminder", "mail_reminder_days",
     "mail_overdue", "mail_overdue_repeat_days", "mail_overdue_max", "mail_digest", "mail_hour", "mail_last_run",
-    "mail_retries", "mail_retry_after", "backup_enabled", "backup_keep", "backup_hour", "backup_last_ok",
+    "mail_retries", "mail_retry_after", "backup_enabled", "backup_enabled_since", "backup_keep", "backup_hour", "backup_last_ok",
     "retention_months", "mfa_internal", "mfa_policy", "registration_mode", "registration_verify_email",
     "registration_notify_admins", "registration_group_id", "brand_bg_dim", "brand_logo_plate", "brand_accent",
     "brand_brass", "brand_side", "login_show_shelf", "setup_completed", "app_version", "update_check",

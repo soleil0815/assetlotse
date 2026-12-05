@@ -92,9 +92,6 @@ class BackupTests(unittest.TestCase):
         self.assertEqual(manual[0]["created"], start + timedelta(days=6, hours=1, minutes=7))
 
     def test_manual_backups_go_after_30_days_but_the_newest_stays(self):
-        # one daily backup to keep: no place left for manual ones standing in for missing daily ones (audit 2026-12)
-        set_setting("backup_keep", "1")
-        db.session.commit()
         later = T0 + timedelta(days=45)
         for m in range(3):
             backup.create_backup("-manuell", T0 + timedelta(minutes=m))

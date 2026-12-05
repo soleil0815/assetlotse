@@ -397,7 +397,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 20px 0; }
   .auth-mobile-name { display: block; }
   h1 { font-size: 25px; }
   .kv { grid-template-columns: 1fr; }
-  .flashes { left: 16px; right: 16px; max-width: none; top: auto; bottom: 16px; }   /* phone: menu and search stay free */
+  .flashes { left: 16px; right: 16px; max-width: none; top: 70px; }   /* phone: below the top bar (menu, search) – not over the selection bar at the bottom */
 }
 @media print {
   .sidebar, .topbar, .actions, .btn { display: none !important; }

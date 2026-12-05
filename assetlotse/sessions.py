@@ -55,26 +55,23 @@ def load(user_id: str) -> User | None:
         return None
     row = UserSession.query.filter_by(token_hash=_hash(token)).first()
     now = datetime.now()
-    if row is None or row.user_id != user.id or row.last_seen < _oldest(now, _idle_limit(user)):
-        # also past the inactivity limit that applies to this person (administrators, from outside): without
-        # this the "stay signed in" cookie alone signed in again after the limit (audit 2026-12)
+    if row is None or row.user_id != user.id or row.last_seen < now - MAX_AGE:
         return None
+    previous = row.last_seen
     if now - row.last_seen > TOUCH_AFTER:
         row.last_seen = now
         db.session.commit()
     user.session_token = token
     if has_request_context():
-        request.environ[_LOADED] = (user.id, token)   # the session this request came with (see _on_login)
+        # the session this request came with (see _on_login) and when it was used before (see idle.check)
+        request.environ[_LOADED] = (user.id, token, previous)
     return user
 
 
-def _idle_limit(user: User) -> int:
-    """Inactivity limit of this person on this connection (0 = none)."""
-    from . import netzone
-    from .idle import limit_seconds
-    if not has_request_context():      # CLI, scheduler: the general limit
-        return _general_idle_seconds()
-    return limit_seconds(user, netzone.is_internal())
+def unused_since() -> datetime | None:
+    """When the session of this request was used before this request (None: not loaded from a session)."""
+    loaded = request.environ.get(_LOADED) if has_request_context() else None
+    return loaded[2] if loaded else None
 
 
 def _on_login(sender: object, user: User, **extra: object) -> None:
