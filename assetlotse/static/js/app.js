@@ -943,6 +943,8 @@
           if (input.dataset.suggestAction === "person") {
             sub = esc(it.sub);
             badge = it.badge ? `<span class="badge accent">${esc(it.badge)}</span>` : "";
+          } else if (it.lendable === false) {
+            badge = `<span class="badge">${esc(T("no lending"))}</span>`;
           } else if (input.dataset.suggestAction === "issue" && it.available > 0 && it.can_issue === false) {
             badge = `<span class="badge warn">${esc(T("not for this person"))}</span>`;
           } else if (it.available > 0) {

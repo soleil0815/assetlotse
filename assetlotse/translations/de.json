@@ -1393,7 +1393,7 @@
  "(at most {max})": "(höchstens {max})",
  "Your changes have not been saved and will be lost. Continue?": "Ihre Änderungen sind nicht gespeichert und gehen verloren. Trotzdem fortfahren?",
  "Number of daily backups to keep": "Anzahl aufbewahrter täglicher Sicherungen",
- "Daily backups · default 10, that is 10 days. Manual and before-restore backups do not count: the newest 5 stay, at most 30 days.": "Tägliche Sicherungen · Standard 10, also 10 Tage. Sicherungen von Hand und vor einer Wiederherstellung zählen nicht mit: Die neuesten 5 bleiben, höchstens 30 Tage.",
+ "Daily backups · default 10, that is 10 days. Manual and before-restore backups do not count: the newest 5 stay, at most 30 days. With automatic backups off, the number applies to the manual ones.": "Tägliche Sicherungen · Standard 10, also 10 Tage. Sicherungen von Hand und vor einer Wiederherstellung zählen nicht mit: Die neuesten 5 bleiben, höchstens 30 Tage. Ohne automatische Sicherung gilt die Anzahl für die Sicherungen von Hand.",
  "Format 62 × 29 mm – e.g. Brother QL. A print page opens in a new tab: choose the label printer there, the browser remembers it. The PDF can be downloaded there as well.": "Format 62 × 29 mm – z. B. Brother QL. Es öffnet sich eine Druckseite in einem neuen Tab: Wählen Sie dort den Etikettendrucker, der Browser merkt ihn sich. Das PDF lässt sich dort ebenfalls herunterladen.",
  "Download as PDF": "Als PDF herunterladen",
  "Label: {name}": "Etikett: {name}",
@@ -1426,5 +1426,8 @@
  "{n} items selected": "{n} Gegenstände ausgewählt",
  "{n} selected item was skipped (deleted, or you do not manage it).": "{n} ausgewählter Gegenstand wurde übersprungen (gelöscht oder nicht von Ihnen verwaltet).",
  "{n} selected items were skipped (deleted, or you do not manage them).": "{n} ausgewählte Gegenstände wurden übersprungen (gelöscht oder nicht von Ihnen verwaltet).",
- "– unchanged –": "– unverändert –"
+ "– unchanged –": "– unverändert –",
+ "(at least {n} characters)": "(mind. {n} Zeichen)",
+ "e.g. mail.example.org": "z. B. mail.example.org",
+ "e.g. it-desk@example.org": "z. B. it-ausgabe@example.org"
 }

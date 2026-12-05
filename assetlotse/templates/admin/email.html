@@ -22,7 +22,7 @@
           <span><b>{{ _("Enable sending emails") }}</b></span></label>
         <div class="form-grid">
           <div class="field span-4"><label for="f-smtp-host">{{ _("Server") }}</label>
-            <input id="f-smtp-host" class="mono" type="text" name="smtp_host" value="{{ v.smtp_host }}" placeholder="mail.schule.local"></div>
+            <input id="f-smtp-host" class="mono" type="text" name="smtp_host" value="{{ v.smtp_host }}" placeholder="{{ _('e.g. mail.example.org') }}"></div>
           <div class="field span-2"><label for="f-smtp-port">{{ _("Port") }}</label>
             <input id="f-smtp-port" type="number" name="smtp_port" value="{{ v.smtp_port }}" min="1" max="65535" data-smtp-port></div>
           <div class="field span-6"><label for="f-smtp-security">{{ _("Encryption") }}</label>
@@ -38,7 +38,7 @@
                    placeholder="{{ _('•••••• saved') if has_pw else '' }}">
             {% if has_pw %}<label class="check u-mt-6"><input type="checkbox" name="clear_smtp_password" value="1"> {{ _("delete") }}</label>{% endif %}</div>
           <div class="field span-3"><label for="f-smtp-from">{{ _("Sender address") }}</label>
-            <input id="f-smtp-from" type="email" name="smtp_from" value="{{ v.smtp_from }}" placeholder="it-ausgabe@institut.de"></div>
+            <input id="f-smtp-from" type="email" name="smtp_from" value="{{ v.smtp_from }}" placeholder="{{ _('e.g. it-desk@example.org') }}"></div>
           <div class="field span-3"><label for="f-smtp-from-name">{{ _("Sender name") }}</label>
             <input id="f-smtp-from-name" type="text" name="smtp_from_name" value="{{ v.smtp_from_name }}" placeholder="{{ _('IT equipment desk') }}"></div>
           <div class="field span-6"><label for="f-smtp-reply-to">{{ _("Reply-to address") }} <small>{{ _("(optional)") }}</small></label>

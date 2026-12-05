@@ -49,7 +49,7 @@
     <h2 class="u-mb-14">{{ _("Issuing") }}</h2>
     {% if not catalog_hidden() %}
     <div class="avail">
-      <div class="num">{{ asset.available }}</div>
+      <div class="num">{{ asset.free }}</div>
       <div><b>{{ _n("of {n} available", "of {n} available", asset.quantity) }}</b><br>
         <small>{{ _("Issued without a fixed return date") if not loan_days else _("Return after {days} days", days=loan_days) }}</small></div>
     </div>
@@ -192,7 +192,7 @@
         <form method="post" action="{{ url_for('loans.give_back', loan_id=loan.id) }}">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <input type="hidden" name="next" value="{{ url_for('assets.detail', asset_id=asset.id) }}">
-          <button class="btn sm" title="{{ _("Return") }}">{{ icon("return") }}</button></form>
+          <button class="btn sm">{{ icon("return") }} {{ _("Return") }}</button></form>
         {% endif %}
       </div>
       {% else %}

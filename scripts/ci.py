@@ -376,26 +376,29 @@ def published_versions(lock_text: str, requirements_text: str) -> dict[str, dict
     return {"os": os_pkgs, "python": py_pkgs}
 
 
-def _since(releases: list[dict], kind: str, name: str, version: str) -> dt.date | None:
+def _since(releases: list[dict], kind: str, name: str, version: str, complete: bool = True) -> dt.date | None:
     """Since when the published images have this version without a break: the oldest of the newest releases
-    (newest first) that all contain it. None if the newest release does not have it."""
+    (newest first) that all contain it. None if the newest release does not have it – and None if every release
+    read has it but older ones could not be read (``complete`` False): the version may be much older, and the
+    exception would otherwise start again with every release (audit 2026-12)."""
     since = None
     for rel in releases:
         if rel["versions"][kind].get(name) != version:
-            break
+            return since
         since = rel["date"]
-    return since
+    return since if complete else None
 
 
 def trivy_grace(report: dict, releases: list[dict], today: dt.date,
-                days: int = GRACE_DAYS) -> tuple[dict, list[dict]]:
+                days: int = GRACE_DAYS, complete: bool = True) -> tuple[dict, list[dict]]:
     """Automatic, time-limited exception: a vulnerability does not stop the run if the newest published image has
     exactly the same package version – the new image is not worse, the fix is just not locked yet (Debian published
     it today, or snapshot.debian.org cannot deliver it yet); the security update of the next patch day brings it.
     Limited per finding: at most ``days`` after the first published release that already had this version (counted
     over the releases without a break – a new release does not start the period again). Newer package versions with
     a vulnerability and secrets never pass; the daily scan of the published image stays strict.
-    ``releases``: newest first, each {"tag", "date", "versions": published_versions(...)}.
+    ``releases``: newest first, each {"tag", "date", "versions": published_versions(...)}; ``complete``: False if
+    older releases exist that could not be read (a version found in all of them gets no exception then).
     Returns the report without the tolerated findings and the tolerated ones (with the date they are allowed until)."""
     report = json.loads(json.dumps(report))
     tolerated: list[dict] = []
@@ -406,7 +409,8 @@ def trivy_grace(report: dict, releases: list[dict], today: dt.date,
             name = v.get("PkgName", "")
             since = None
             if kind and releases:
-                since = _since(releases, kind, name if kind == "os" else _pyname(name), v.get("InstalledVersion"))
+                since = _since(releases, kind, name if kind == "os" else _pyname(name), v.get("InstalledVersion"),
+                               complete)
             until = since + dt.timedelta(days=days) if since else None
             if until and today <= until:
                 tolerated.append({"id": v.get("VulnerabilityID", ""), "pkg": name, "severity": v.get("Severity", ""),
@@ -419,9 +423,11 @@ def trivy_grace(report: dict, releases: list[dict], today: dt.date,
     return report, tolerated
 
 
-def load_releases(folder: Path, arch: str) -> list[dict]:
+def load_releases(folder: Path, arch: str) -> tuple[list[dict], bool]:
     """The published releases the workflow saved: <folder>/<n>/{tag,date,debian-packages*.lock,requirements.txt},
-    n = 0 for the newest."""
+    n = 0 for the newest. Second value: complete – False if the workflow marked the list as cut short
+    (<folder>/incomplete: a release could not be read) or a folder is broken."""
+    complete = not (folder / "incomplete").exists()
     out = []
     lock_name = "debian-packages.lock" if arch == "amd64" else f"debian-packages.{arch}.lock"
     for d in sorted((p for p in folder.iterdir() if p.is_dir() and p.name.isdigit()), key=lambda p: int(p.name)):
@@ -429,9 +435,10 @@ def load_releases(folder: Path, arch: str) -> list[dict]:
             date = dt.date.fromisoformat((d / "date").read_text().strip()[:10])
             versions = published_versions((d / lock_name).read_text(), (d / "requirements.txt").read_text())
         except (OSError, ValueError):
-            break                       # a gap ends the chain: older releases do not count
+            complete = False            # a gap: what lies behind it is unknown
+            break
         out.append({"tag": (d / "tag").read_text().strip(), "date": date, "versions": versions})
-    return out
+    return out, complete
 
 
 # ---------------------------------------------------------------- CLI
@@ -575,8 +582,8 @@ def _main(argv: list[str] | None = None) -> int:
     elif a.cmd == "trivy-grace":
         f = Path(a.report)
         folder = Path(a.releases)
-        releases = load_releases(folder, a.arch) if folder.is_dir() else []
-        report, tolerated = trivy_grace(json.loads(f.read_text()), releases, dt.date.today())
+        releases, complete = load_releases(folder, a.arch) if folder.is_dir() else ([], True)
+        report, tolerated = trivy_grace(json.loads(f.read_text()), releases, dt.date.today(), complete=complete)
         f.write_text(json.dumps(report))
         f.with_name("trivy-grace.count").write_text(str(len(tolerated)))
         if not releases:

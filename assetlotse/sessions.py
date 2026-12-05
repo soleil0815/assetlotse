@@ -20,7 +20,7 @@ import logging
 import secrets
 from datetime import datetime, timedelta
 
-from flask import session
+from flask import has_request_context, request, session
 from flask_login import user_logged_in, user_logged_out
 
 from .models import User, UserSession, db
@@ -29,6 +29,7 @@ log = logging.getLogger(__name__)
 
 MAX_AGE = timedelta(days=14)        # = REMEMBER_COOKIE_DURATION: unused longer → expired
 TOUCH_AFTER = timedelta(minutes=5)  # write last_seen at most this often
+_LOADED = "assetlotse.session"      # request.environ: (user id, token) of the session the request came with
 
 
 def _hash(token: str) -> str:
@@ -54,18 +55,37 @@ def load(user_id: str) -> User | None:
         return None
     row = UserSession.query.filter_by(token_hash=_hash(token)).first()
     now = datetime.now()
-    if row is None or row.user_id != user.id or row.last_seen < now - MAX_AGE:
+    if row is None or row.user_id != user.id or row.last_seen < _oldest(now, _idle_limit(user)):
+        # also past the inactivity limit that applies to this person (administrators, from outside): without
+        # this the "stay signed in" cookie alone signed in again after the limit (audit 2026-12)
         return None
     if now - row.last_seen > TOUCH_AFTER:
         row.last_seen = now
         db.session.commit()
     user.session_token = token
+    if has_request_context():
+        request.environ[_LOADED] = (user.id, token)   # the session this request came with (see _on_login)
     return user
+
+
+def _idle_limit(user: User) -> int:
+    """Inactivity limit of this person on this connection (0 = none)."""
+    from . import netzone
+    from .idle import limit_seconds
+    if not has_request_context():      # CLI, scheduler: the general limit
+        return _general_idle_seconds()
+    return limit_seconds(user, netzone.is_internal())
 
 
 def _on_login(sender: object, user: User, **extra: object) -> None:
     """login_user() stored "<id>:<epoch>" – replace it with a new server-side session (also used for the
-    "stay signed in" cookie, which Flask-Login writes from session["_user_id"] after the request)."""
+    "stay signed in" cookie, which Flask-Login writes from session["_user_id"] after the request).
+    Signing in again in the same browser (step-up with the second factor, "stay signed in") replaces the previous
+    session of this browser: otherwise its row stayed behind and a copy of the old cookie outlived "Sign out"
+    (audit 2026-12)."""
+    loaded = request.environ.get(_LOADED) if has_request_context() else None
+    if loaded and loaded[0] == user.id:
+        UserSession.query.filter_by(token_hash=_hash(loaded[1]), user_id=user.id).delete(synchronize_session=False)
     session["_user_id"] = issue(user)
 
 

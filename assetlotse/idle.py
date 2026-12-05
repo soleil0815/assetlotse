@@ -75,7 +75,16 @@ def _hours(key: str, default: str = "") -> float:
 
 
 def limit_seconds(user: Any, internal: bool) -> int:
-    """The inactivity limit that applies to this user and connection (0 = none)."""
+    """The inactivity limit that applies to this user and connection (0 = none). Within a request computed once
+    (the session loader and the check before every request both need it)."""
+    memo = request.environ.setdefault("assetlotse.idle_limits", {}) if has_request_context() else {}
+    key = (getattr(user, "id", None), bool(internal))
+    if key not in memo:
+        memo[key] = _limit_seconds(user, internal)
+    return memo[key]
+
+
+def _limit_seconds(user: Any, internal: bool) -> int:
     limits = [_hours("session_idle_hours", env_default())]
     if user.is_admin:
         limits.append(_hours("session_idle_hours_admin"))

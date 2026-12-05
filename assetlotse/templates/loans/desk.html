@@ -229,7 +229,7 @@
       {% for loan in loans %}
       <div class="list-row">
         <div class="mini-thumb">{{ thumb(loan.asset) }}</div>
-        <div class="grow"><b>{{ loan.asset.name }}</b><small>{{ loan.user.name }} · {{ _("since {date}", date=loan.loaned_at|de_day) }}</small></div>
+        <div class="grow"><b>{{ loan.asset.name }}</b><small>{{ loan.asset.inventory_no }}{{ " · " if loan.asset.inventory_no }}{{ loan.user.name }} · {{ _("since {date}", date=loan.loaned_at|de_day) }}</small></div>
         {{ due_badge(loan) }}
         <form method="post">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

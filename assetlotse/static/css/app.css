@@ -147,7 +147,7 @@ code, .mono { font-family: ui-monospace, "SF Mono", Consolas, monospace; font-si
 .split { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 18px; align-items: start; }
 .stack > * + * { margin-top: 18px; }
 
-.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 18px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 18px; }
 .stat { padding: 14px 16px; border-top: 3px solid var(--line-2); display: block; color: inherit; }
 a.stat:hover { text-decoration: none; border-color: var(--line-2); border-top-color: var(--accent); }
 .stat .label { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 7px; text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
@@ -201,6 +201,7 @@ textarea { min-height: 110px; resize: vertical; }
 input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
 .field { margin-bottom: 16px; }
 .field .hint, .check + .hint { font-size: 12.5px; color: var(--muted); margin-top: 5px; }
+.hint code { overflow-wrap: anywhere; }   /* long examples (AD filter) must not widen the page on phones */
 .form-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0 16px; }
 .span-2 { grid-column: span 2; } .span-3 { grid-column: span 3; } .span-4 { grid-column: span 4; } .span-6 { grid-column: span 6; }
 .check { display: flex; align-items: flex-start; gap: 10px; font-weight: 500; color: var(--ink); font-size: 14.5px; margin-bottom: 12px; cursor: pointer; }
@@ -216,7 +217,8 @@ fieldset { border: 0; padding: 0; margin: 0; }
 .chip:has(input:checked) { background: var(--accent-soft); border-color: var(--accent); }
 
 /* ------------------------------------------------------------ Messages */
-.flashes { position: fixed; right: 22px; top: 18px; z-index: 100; display: flex; flex-direction: column; gap: 10px; max-width: 420px; }
+.flashes { position: fixed; right: 22px; top: 76px;   /* below the top bar: language and "+ Item" stay usable */
+  z-index: 100; display: flex; flex-direction: column; gap: 10px; max-width: 420px; }
 .flash { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 6px; background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow); font-size: 14px; animation: slidein .25s ease; }
 .flash.success { border-left: 4px solid var(--ok); }
 .flash.error { border-left: 4px solid var(--danger); }
@@ -251,7 +253,7 @@ td.actions-cell { text-align: right; white-space: nowrap; }
 .cell-asset b { display: block; font-weight: 600; }
 .cell-user { display: flex; align-items: center; gap: 10px; }
 .empty { text-align: center; color: var(--muted); padding: 40px 20px; }
-.empty svg { width: 38px; height: 38px; color: var(--line-2); margin-bottom: 10px; }
+.empty > svg { width: 38px; height: 38px; color: var(--line-2); margin-bottom: 10px; }
 
 /* ------------------------------------------------------------ Items */
 .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 18px; }
@@ -395,7 +397,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 20px 0; }
   .auth-mobile-name { display: block; }
   h1 { font-size: 25px; }
   .kv { grid-template-columns: 1fr; }
-  .flashes { left: 16px; right: 16px; max-width: none; }
+  .flashes { left: 16px; right: 16px; max-width: none; top: auto; bottom: 16px; }   /* phone: menu and search stay free */
 }
 @media print {
   .sidebar, .topbar, .actions, .btn { display: none !important; }
