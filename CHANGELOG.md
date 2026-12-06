@@ -2,6 +2,18 @@
 
 The current version is shown at the bottom left of the sidebar after signing in.
 
+## 2.12.1-s1 – 2026-12-06
+
+Security update: same program as 2.12.1, only updated packages.
+
+- Debian: libssl3t64 3.5.9-1~deb13u1 → 3.5.10-1~deb13u1
+- Debian: login.defs 1:4.17.4-2 → 1:4.17.4-2+deb13u1
+- Debian: openssl 3.5.9-1~deb13u1 → 3.5.10-1~deb13u1
+- Debian: openssl-provider-legacy 3.5.9-1~deb13u1 → 3.5.10-1~deb13u1
+- Debian: passwd 1:4.17.4-2 → 1:4.17.4-2+deb13u1
+- Python: idna 3.20 → 3.21
+- Python: sqlalchemy 2.1.9 → 2.1.10
+
 ## 2.12.1 – 2026-12-05
 
 Code audit 2026-12 (changes 2.9.1 → 2.12.0, plus a review of operation and logic of the whole program).

@@ -1,7 +1,7 @@
 # Base image: Python 3.13 on Debian 13 (trixie) – exact patch release AND digest, so every build starts
 # from exactly the same image. scripts/lock.py sets new values, but only ever within Python 3.13 and
 # Debian trixie; another Python line or Debian release is a deliberate change (see README, "Base").
-ARG PYTHON_IMAGE=python:3.13.18-slim-trixie@sha256:7249d5587b78209a006dc4a3b5340678f84ea729239193aa559962cd8c1fce50
+ARG PYTHON_IMAGE=python:3.13.18-slim-trixie@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
 FROM ${PYTHON_IMAGE}
 
 LABEL org.opencontainers.image.title="AssetLotse" \
