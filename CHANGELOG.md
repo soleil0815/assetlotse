@@ -2,6 +2,12 @@
 
 The current version is shown at the bottom left of the sidebar after signing in.
 
+## 2.12.1-s2 – 2026-12-08
+
+Security update: same program as 2.12.1, only updated packages.
+
+- Python: fido2 2.2.1 → 2.3.0
+
 ## 2.12.1-s1 – 2026-12-06
 
 Security update: same program as 2.12.1, only updated packages.
