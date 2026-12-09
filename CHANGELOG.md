@@ -2,6 +2,13 @@
 
 The current version is shown at the bottom left of the sidebar after signing in.
 
+## 2.12.1-s3 – 2026-12-09
+
+Security update: same program as 2.12.1, only updated packages.
+
+- Debian: libc-bin 2.41-12+deb13u5 → 2.41-12+deb13u6
+- Debian: libc6 2.41-12+deb13u5 → 2.41-12+deb13u6
+
 ## 2.12.1-s2 – 2026-12-08
 
 Security update: same program as 2.12.1, only updated packages.
