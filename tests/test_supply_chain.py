@@ -757,7 +757,8 @@ class WorkflowTests(unittest.TestCase):
 
     def test_jobs(self):
         self.assertEqual(list(self.J), ["mode", "targets", "resolve", "prepare", "build", "test", "scan", "publish",
-                                        "repair", "relock", "relock-commit", "scan-latest", "eol"])
+                                        "repair", "relock", "relock-commit", "scan-latest", "start-security-update",
+                                        "eol"])
         for name, text in self.J.items():
             self.assertRegex(text, r"\n    timeout-minutes: \d+\n", name)
 
@@ -773,7 +774,7 @@ class WorkflowTests(unittest.TestCase):
         for name, text in self.J.items():
             perms = job_permissions(text)
             self.assertIsNotNone(perms, f"{name}: no permissions block")
-            if name in ("publish", "relock-commit", "repair"):
+            if name in ("publish", "relock-commit", "repair", "start-security-update"):
                 self.assertIn("write", perms)
                 self.assertIn("    environment: release\n", text, name)      # restricted to main in the settings
             else:
@@ -789,7 +790,8 @@ class WorkflowTests(unittest.TestCase):
 
     def test_no_stored_git_credentials(self):
         checkouts = re.findall(r"uses: actions/checkout@\S+.*?(?=\n      - |\Z)", WF, re.S)
-        self.assertEqual(len(checkouts), len(self.J))
+        self.assertEqual(len(checkouts), len(self.J) - 1)                 # start-security-update checks nothing out
+        self.assertNotIn("actions/checkout", self.J["start-security-update"])
         for c in checkouts:
             self.assertIn("persist-credentials: false", c)
         self.assertNotIn("credential.helper", WF)
@@ -826,6 +828,21 @@ class WorkflowTests(unittest.TestCase):
         self.assertIn("assetlotse-${NAME}-${a}.tar.gz", pub)                 # files for installing without internet
         self.assertIn('"$assets/env.example"', pub)                         # GitHub renames ".env.example"
         self.assertIn('"$assets/update.sh"', pub)
+
+    def test_fixable_finding_starts_the_security_update(self):
+        # owner's decision 2026-12-10: a fix for a HIGH/CRITICAL finding in latest is published right away
+        scan = self.J["scan-latest"]
+        self.assertIn("fixable: ${{ steps.scan.outputs.fixable }}", scan)
+        self.assertIn("[.Results[]?.Vulnerabilities[]?] | length", scan)
+        self.assertIn("rm -f trivy.json", scan)                         # no stale report from the other architecture
+        start = self.J["start-security-update"]
+        self.assertIn("needs: scan-latest", start)
+        self.assertIn("always() && needs.scan-latest.outputs.fixable == 'true' && github.event_name == 'schedule' "
+                      "&& github.ref == 'refs/heads/main'", start)
+        self.assertEqual(job_permissions(start).strip(), "actions: write")
+        self.assertIn("-f 'inputs[mode]=security-update' -F 'inputs[publish]=true'", start)
+        for word in ("trivy", "docker ", "pytest"):
+            self.assertNotIn(word, start)                               # nothing that reads foreign data runs here
 
     def test_never_overwrite_and_latest_last(self):
         pub = self.J["publish"]

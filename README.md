@@ -1,6 +1,6 @@
 # AssetLotse
 
-**Version 2.12.1** – see [CHANGELOG.md](CHANGELOG.md) for changes. · [Deutsche Version](README.de.md) · Developed by [helfi.space](https://helfi.space)
+**Version 2.12.2** – see [CHANGELOG.md](CHANGELOG.md) for changes. · [Deutsche Version](README.de.md) · Developed by [helfi.space](https://helfi.space)
 
 Web-based issuing and returning of equipment in institutes and offices: laptops, USB sticks, external drives, headsets, projectors, keys, work phones, cables … – everything that is handed out and comes back (no consumables). The goal: as simple as possible. Sign-in with local accounts or via Active Directory (Windows Server or Samba).
 
@@ -65,7 +65,7 @@ The container sets the permissions of `./data` itself at start-up and then runs 
 
 ### Updates
 
-`docker-compose.yml` follows the tag **`latest`** – the newest version including the monthly security updates (patch day). So updates work the way you know from Docker:
+`docker-compose.yml` follows the tag **`latest`** – the newest version including the security updates (monthly on patch day, and as soon as a serious vulnerability has a fix). So updates work the way you know from Docker:
 
 - **With a container manager** such as Dockhand, Watchtower or Tugtainer – preferably with an update time **at night**, when nobody borrows anything.
 - **By hand:**
@@ -153,7 +153,7 @@ Nobody raises the base silently (e.g. Python 3.14, Debian 14 or a new major vers
 
 **Vulnerability scan (Trivy).** Every image is scanned before it is published. Only vulnerabilities rated HIGH or CRITICAL that have a fix stop the release (plus secrets such as keys found in the image). Trivy is deliberately **not** a GitHub Action (trivy-action and setup-trivy were compromised in March 2026, CVE-2026-33634): `.github/install-trivy.sh` loads a fixed version and checks its SHA-256 checksum before it runs. Checked findings that cannot be exploited go into `.trivyignore` with a reason (`# reason: …` on the line above) and an expiry date (`exp:YYYY-MM-DD`); if either is missing, the scan stops; after the expiry date the finding is reported again. **Automatic, time-limited exception:** if the newest published image has the same package in exactly the same version, a finding does not stop pull requests, releases and security updates – the new image is not worse, the fix is just not locked yet (e.g. Debian has only just published it). It is shown as a warning and in the run summary; the next security update brings it. Time-limited per finding: at most 35 days from the first published release that already had this version – a new release does not extend it; after that the finding stops the run again until the fix is locked. Newer package versions with a vulnerability and found secrets never pass, and the daily scan of the published image stays strict.
 
-**Daily scan.** Every day (05:43 UTC) the published `latest` (amd64 and arm64) is scanned again – for vulnerabilities that only become known after the release.
+**Daily scan.** Every day (05:43 UTC) the published `latest` (amd64 and arm64) is scanned again – for vulnerabilities that only become known after the release. If it finds a HIGH/CRITICAL vulnerability with a fix, it starts the **security update right away** (not only on the next patch day). If the fix cannot be installed yet (e.g. not on the Debian mirror), nothing changes and nothing is published; the next daily scan starts it again.
 
 **ZAP scan in the code audit.** Once a month, one week before patch day (Tuesday 01:29 UTC; by hand at any time: *Actions → ZAP scan → Run workflow*), GitHub starts the program in a throwaway container with test data and lets [ZAP](https://www.zaproxy.org/) crawl and attack it without logging in (passive and active scan, never against real servers). The code audit the day after checks every finding against the code and fixes confirmed vulnerabilities before patch day. The scan does not run on normal pull requests.
 

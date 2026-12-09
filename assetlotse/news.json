@@ -2,6 +2,20 @@
   "_info": "Neuigkeiten in der App (Seite /neuigkeiten). Pro Version kurze Einträge für die Menschen, die AssetLotse benutzen – nicht das technische CHANGELOG. kind: feature | security | fix. audience: all | manager | admin (wer es sieht; Admins sehen alles). Neueste zuerst.",
   "entries": [
     {
+      "version": "2.12.2",
+      "date": "2026-12-10",
+      "kind": "security",
+      "audience": "admin",
+      "de": {
+        "title": "Sicherheitsupdates ohne Wartezeit",
+        "text": "Gibt es für eine schwere Lücke im Image eine Korrektur, erscheint das Sicherheitsupdate jetzt am selben Tag – nicht erst am Patchday."
+      },
+      "en": {
+        "title": "Security updates without waiting",
+        "text": "When a serious vulnerability in the image has a fix, the security update now appears the same day – not only on patch day."
+      }
+    },
+    {
       "version": "2.12.1",
       "date": "2026-12-05",
       "kind": "security",

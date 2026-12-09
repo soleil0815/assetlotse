@@ -2,6 +2,14 @@
 
 The current version is shown at the bottom left of the sidebar after signing in.
 
+## 2.12.2 – 2026-12-10
+
+**Security**
+- **Security update as soon as a fix is there:** if the daily scan finds a HIGH or CRITICAL vulnerability with a fix
+  in the published `latest`, it starts the security update right away – not only on the next patch day. If the fix
+  cannot be installed yet, nothing changes and nothing is published; the next daily scan starts it again. On patch
+  day everything runs as before. Help, README and SECURITY.md describe it.
+
 ## 2.12.1-s3 – 2026-12-09
 
 Security update: same program as 2.12.1, only updated packages.
