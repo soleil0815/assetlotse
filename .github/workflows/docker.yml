@@ -15,7 +15,10 @@
 #   build without cache, tests, Trivy, and only if all passed: publish <version>-s<n> (+ <minor>, latest),
 #   commit the new lock files with a changelog entry to main, tag v<version>-s<n> and a GitHub release.
 # Daily scan – 05:43 UTC: scans the published latest (both architectures) for vulnerabilities that became
-#   known after release.
+#   known after release. If it finds a HIGH/CRITICAL vulnerability with an available fix, the job
+#   start-security-update starts the security update right away (owner's decision 2026-12-10: a fix is published
+#   as soon as it is there, not on the next patch day). If the fix is not installable yet, the update changes
+#   nothing and publishes nothing; the next daily scan starts it again.
 # Base check – Mondays: how long Python and Debian still get security updates (scripts/eol_check.py).
 # By hand also: check, relock (set new versions and commit them – to the branch it was started on, no
 #   release), scan-latest, eol-check.
@@ -787,6 +790,8 @@ jobs:
       contents: read
       packages: read
     timeout-minutes: 30
+    outputs:
+      fixable: ${{ steps.scan.outputs.fixable }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -824,16 +829,45 @@ jobs:
           echo "${RUNNER_TEMP}/trivy" >> "$GITHUB_PATH"
 
       - name: Trivy scan of latest
+        id: scan
         env:
-          CONSEQUENCE: "new since the release – the next security update (patch day, second Tuesday of the month) usually fixes it; otherwise see README"
+          CONSEQUENCE: "new since the release – the security update starts by itself after this scan (job start-security-update) and publishes the fix as soon as it is installable; otherwise see README"
           BUILD: ${{ steps.img.outputs.build }}
         run: |
           rc=0
+          fixable=false
           for a in amd64 arm64; do
             [ -f "${RUNNER_TEMP}/latest-${a}.tar" ] || continue
+            rm -f trivy.json
             .github/trivy-scan.sh "${RUNNER_TEMP}/latest-${a}.tar" "Trivy – latest ${a} (${BUILD:-unknown})" || rc=1
+            # vulnerabilities in the report are HIGH/CRITICAL with a fix and not excepted (--ignore-unfixed,
+            # .trivyignore) – a security update can fix them; secrets or a failed scan cannot be fixed that way
+            if [ -s trivy.json ] && [ "$(jq '[.Results[]?.Vulnerabilities[]?] | length' trivy.json)" -gt 0 ]; then
+              fixable=true
+            fi
           done
+          echo "fixable=${fixable}" >> "$GITHUB_OUTPUT"
           exit "$rc"
+
+  # A fixable finding in the published latest: start the security update now, not on the next patch day (owner's
+  # decision 2026-12-10). Own job with only actions: write – no scanner or test runs where something can be
+  # started; only the scheduled daily scan on main does it (a scan by hand only reports).
+  start-security-update:
+    needs: scan-latest
+    if: always() && needs.scan-latest.outputs.fixable == 'true' && github.event_name == 'schedule' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      actions: write
+    timeout-minutes: 5
+    steps:
+      - name: Start Run workflow → security-update
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/actions/workflows/docker.yml/dispatches" \
+            -f ref=main -f 'inputs[mode]=security-update' -F 'inputs[publish]=true'
+          echo "::notice title=Security update::latest has a vulnerability with a fix – the security update was started (see Actions → Docker image)."
 
   # ------------------------------------------------------------------ base check (read only)
   eol:

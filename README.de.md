@@ -1,6 +1,6 @@
 # AssetLotse
 
-**Version 2.12.1** – Änderungen siehe [CHANGELOG.md](CHANGELOG.md) (englisch). · [English version](README.md) · Entwickelt von [helfi.space](https://helfi.space)
+**Version 2.12.2** – Änderungen siehe [CHANGELOG.md](CHANGELOG.md) (englisch). · [English version](README.md) · Entwickelt von [helfi.space](https://helfi.space)
 
 Webbasierte Ausgabe und Rücknahme von Arbeitsmitteln in Institut und Büro: Laptops, USB-Sticks, externe Festplatten, Headsets, Beamer, Schlüssel, Diensthandys, Kabel … – alles, was ausgegeben und wieder zurückgegeben wird (kein Verbrauchsmaterial). Ziel: so einfach wie möglich. Anmeldung lokal oder über Active Directory (Windows Server oder Samba).
 
@@ -65,7 +65,7 @@ Der Container setzt beim Start selbst die Rechte an `./data` und läuft danach a
 
 ### Update
 
-Die `docker-compose.yml` folgt dem Tag **`latest`** – der neuesten Version einschließlich der monatlichen Sicherheitsupdates (Patchday). Updates gehen deshalb so, wie man es von Docker kennt:
+Die `docker-compose.yml` folgt dem Tag **`latest`** – der neuesten Version einschließlich der Sicherheitsupdates (monatlich am Patchday und sobald es für eine schwere Lücke eine Korrektur gibt). Updates gehen deshalb so, wie man es von Docker kennt:
 
 - **Mit einer Container-Verwaltung** wie Dockhand, Watchtower oder Tugtainer – am besten mit einer Update-Zeit **nachts**, wenn niemand ausleiht.
 - **Von Hand:**
@@ -153,7 +153,7 @@ Einen neuen Unterbau (z. B. Python 3.14, Debian 14 oder eine neue Hauptversion e
 
 **Schwachstellenprüfung (Trivy).** Jedes Image wird vor dem Veröffentlichen geprüft. Nur Schwachstellen der Stufe HOCH oder KRITISCH, für die es eine Korrektur gibt, stoppen das Release (dazu gefundene Geheimnisse wie Schlüssel). Trivy ist bewusst **keine** GitHub Action (trivy-action und setup-trivy wurden im März 2026 kompromittiert, CVE-2026-33634): `.github/install-trivy.sh` lädt eine feste Version und prüft ihre SHA-256-Prüfsumme, bevor sie läuft. Geprüfte, nicht ausnutzbare Befunde kommen mit Begründung (`# reason: …` in der Zeile darüber) und Ablaufdatum (`exp:JJJJ-MM-TT`) in `.trivyignore`; fehlt eines davon, bricht die Prüfung ab, nach dem Ablaufdatum wird der Befund wieder gemeldet. **Automatische, befristete Ausnahme:** Hat das zuletzt veröffentlichte Image dasselbe Paket in genau derselben Version, hält ein Befund Pull Requests, Releases und Sicherheitsupdates nicht auf – das neue Image ist nicht schlechter, die Korrektur ist nur noch nicht festgelegt (z. B. hat Debian sie gerade erst veröffentlicht). Sie steht als Warnung und in der Zusammenfassung des Laufs; das nächste Sicherheitsupdate bringt sie. Befristet je Befund: höchstens 35 Tage ab dem ersten veröffentlichten Release, das diese Version schon enthielt – ein neues Release verlängert die Frist nicht; danach stoppt der Befund wieder, bis die Korrektur festgelegt ist. Neuere Paketversionen mit einer Lücke und gefundene Geheimnisse kommen nie durch, und der tägliche Scan des veröffentlichten Images bleibt streng.
 
-**Täglicher Scan.** Jeden Tag (05:43 UTC) wird das veröffentlichte `latest` (amd64 und arm64) erneut geprüft – für Schwachstellen, die erst nach dem Release bekannt werden.
+**Täglicher Scan.** Jeden Tag (05:43 UTC) wird das veröffentlichte `latest` (amd64 und arm64) erneut geprüft – für Schwachstellen, die erst nach dem Release bekannt werden. Findet er eine Lücke der Stufe HOCH oder KRITISCH mit Korrektur, startet er **sofort das Sicherheitsupdate** (nicht erst am nächsten Patchday). Lässt sich die Korrektur noch nicht installieren (z. B. noch nicht auf dem Debian-Spiegel), ändert sich nichts und es wird nichts veröffentlicht; der nächste tägliche Scan startet es erneut.
 
 **ZAP-Scan im Code-Audit.** Einmal im Monat, eine Woche vor dem Patchday (Dienstag 01:29 UTC; von Hand jederzeit: *Actions → ZAP scan → Run workflow*), startet GitHub das Programm in einem Wegwerf-Container mit Testdaten und lässt [ZAP](https://www.zaproxy.org/) es ohne Anmeldung durchsuchen und angreifen (passiver und aktiver Scan, nie gegen echte Server). Der Code-Audit am Tag danach prüft jeden Fund am Code und behebt bestätigte Schwachstellen vor dem Patchday. Bei normalen Pull Requests läuft der Scan nicht.
 
