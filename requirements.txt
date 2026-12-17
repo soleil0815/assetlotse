@@ -46,8 +46,8 @@ pillow==13.0.0
 
 # HTTP requests: CA certificate via the AIA address of the DC certificate (ldap_tls.py)
 requests==2.34.2
-urllib3==2.8.0
-idna==3.21
+urllib3==2.8.1
+idna==3.22
 charset-normalizer==3.5.3
 certifi==2026.11.20
 

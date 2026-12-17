@@ -56,7 +56,7 @@ COPY requirements.txt requirements.in ./
 # Python packages: pip in a fixed version installs exactly the lock file – without pulling in anything
 # else (--no-deps) – and checks that everything fits together. Then pip is removed: AssetLotse does not
 # need a package manager at runtime (and pip carries its own, often older copies of urllib3 & co.).
-ARG PIP_VERSION=26.3
+ARG PIP_VERSION=26.3.1
 RUN PIP_ROOT_USER_ACTION=ignore pip install "pip==${PIP_VERSION}" \
  && PIP_ROOT_USER_ACTION=ignore pip install --no-deps --only-binary=:all: -r requirements.txt \
  && pip check \

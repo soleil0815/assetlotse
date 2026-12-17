@@ -2,6 +2,16 @@
 
 The current version is shown at the bottom left of the sidebar after signing in.
 
+## 2.12.2-s1 – 2026-12-17
+
+Security update: same program as 2.12.2, only updated packages.
+
+- Debian: login.defs 1:4.17.4-2+deb13u1 → 1:4.17.5-0+deb13u1
+- Debian: passwd 1:4.17.4-2+deb13u1 → 1:4.17.5-0+deb13u1
+- pip (build only): pip 26.3 → 26.3.1
+- Python: idna 3.21 → 3.22
+- Python: urllib3 2.8.0 → 2.8.1
+
 ## 2.12.2 – 2026-12-10
 
 **Security**
