@@ -173,6 +173,8 @@
       <div class="field"><label for="f-privacy-url">{{ _("Privacy policy (address)") }}</label>
         <input id="f-privacy-url" type="url" name="privacy_url" value="{{ s('privacy_url') }}" placeholder="{{ _('https://www.example.org/privacy') }}">
         <div class="hint">{{ _("It must be accepted during self-registration.") }}</div></div>
+      <p class="muted u-fs-13_5 u-m-0">{{ _("For the management or the data protection officer:") }}
+        <a href="{{ url_for('admin.privacy_record') }}">{{ _("Record of processing activities") }}</a></p>
     </section>
     <section class="card card-pad" id="aufbewahrung">
       <h2 class="u-mb-6">{{ icon("clock") }} {{ _("Retention") }}</h2>

@@ -618,3 +618,9 @@ input[type="file"] { max-width: 100%; min-width: 0; }
 .passkey-login { margin-top: 18px; }
 .or-line { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 13px; margin-bottom: 14px; }
 .or-line::before, .or-line::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+
+/* ------------------------------------------------------------ Record of processing activities (2.13.0) */
+textarea.record-text { min-height: 72px; }
+.record-open { margin: 6px 0; padding-left: 18px; }
+.record-open li { margin-bottom: 3px; }
+.record-table td { vertical-align: top; min-width: 150px; }

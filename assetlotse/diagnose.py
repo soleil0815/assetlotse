@@ -52,7 +52,7 @@ SETTINGS_SHOW = {
     "retention_months", "mfa_internal", "mfa_policy", "registration_mode", "registration_verify_email",
     "registration_notify_admins", "registration_group_id", "brand_bg_dim", "brand_logo_plate", "brand_accent",
     "brand_brass", "brand_side", "login_show_shelf", "setup_completed", "app_version", "update_check",
-    "update_latest", "update_checked_at", "update_dismissed", "update_check_last_run",
+    "update_latest", "update_checked_at", "update_dismissed", "update_check_last_run", "record_updated_at",
 }
 # Settings: value through the anonymizer (structure stays visible: scheme, port, IP class, error text)
 SETTINGS_ANON = {
@@ -70,7 +70,9 @@ SETTINGS_COUNT = {
 SETTINGS_MASK = {
     "ldap_bind_password", "smtp_password", "org_name", "smtp_from_name", "mail_footer", "imprint_url",
     "privacy_url", "brand_logo", "brand_favicon", "brand_bg", "brand_logo_text", "login_eyebrow", "login_text",
-    "label_footer",
+    "label_footer", "record_controller", "record_representative", "record_department", "record_dpo", "record_number",
+    "record_since", "record_purposes", "record_legal_basis", "record_subjects", "record_processors", "record_transfers",
+    "record_measures", "record_dpia", "record_council", "record_notes",
 }
 # Settings whose value identifies the organization (hosts, domains, AD paths and groups, own texts) – their words
 # are replaced in every text of the package
@@ -79,6 +81,7 @@ SETTINGS_IDENTIFYING = {
     "ldap_login_rules", "ldap_manager_rules", "ldap_admin_rules", "smtp_host", "smtp_user", "smtp_from",
     "smtp_reply_to", "app_base_url", "own_public_hosts", "registration_domains", "org_name", "smtp_from_name",
     "mail_footer", "imprint_url", "privacy_url", "brand_logo_text", "login_eyebrow", "login_text", "label_footer",
+    "record_controller", "record_representative", "record_department", "record_dpo",
 }
 
 # Environment variables

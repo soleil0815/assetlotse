@@ -204,6 +204,7 @@ def main() -> int:
             shot(page, "email", "/admin/email")
             shot(page, "branding", "/admin/erscheinungsbild")
             shot(page, "backups", "/admin/datensicherung")
+            shot(page, "privacy_record", "/admin/datenschutz", clip={"x": 0, "y": 0, "width": 1280, "height": 640})
             ctx.close()
             server.shutdown()
         browser.close()

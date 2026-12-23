@@ -1,4 +1,5 @@
-/* Print page for labels: open the print dialog right away; the button opens it again. */
+/* Print pages (labels, record of processing activities): the button opens the print dialog; pages with
+   data-autoprint open it right away. */
 (function () {
   "use strict";
   function print() { window.print(); }

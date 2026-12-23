@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% block title %}{{ _("Record of processing activities") }}{% endblock %}
+{# One field of the form: label, text field and hint; suggestions of the program are marked until the first save #}
+{% macro field(key, span="span-6") %}{% set f = fields[key] %}
+<div class="field {{ span }}"><label for="{{ key|replace('_', '-') }}">{{ f.label }}
+    {% if first and f.suggestion %}<span class="badge accent">{{ _("Suggestion – please check") }}</span>{% endif %}</label>
+  {% if f.long %}<textarea id="{{ key|replace('_', '-') }}" name="{{ key }}" rows="{{ 8 if f.suggestion else 3 }}" maxlength="{{ long }}" class="record-text">{{ values[key] }}</textarea>
+  {% else %}<input id="{{ key|replace('_', '-') }}" type="text" name="{{ key }}" maxlength="{{ short }}" value="{{ values[key] }}">{% endif %}
+  {% if f.hint %}<div class="hint">{{ f.hint }}</div>{% endif %}</div>
+{% endmacro %}
+{% block content %}
+<div class="page-head">
+  <div><div class="eyebrow">{{ _("Administration") }} · {{ _("Privacy") }}</div><h1>{{ _("Record of processing activities") }}</h1>
+    <p>{{ _("For the management or the data protection officer (Art. 30 GDPR). AssetLotse describes what it stores and how it is protected; you add what only you know.") }}</p></div>
+</div>
+
+{% if open_points %}
+<section class="notice warn u-mb-16" aria-labelledby="record-open">{{ icon("alert") }}
+  <div><b id="record-open">{{ _("Before you hand it over") }}</b>
+    <ul class="record-open">{% for p in open_points %}
+      <li>{{ p.text }}{% if p.endpoint %} <a href="{{ url_for(p.endpoint, _anchor=p.anchor or none) }}">{{ _("Change") }}</a>{% elif p.anchor %} <a href="#{{ p.anchor }}">{{ _("Fill in") }}</a>{% endif %}</li>{% endfor %}
+    </ul>
+    <span class="muted u-fs-13">{{ _("You can print it anyway: empty fields become blank lines to fill in by hand.") }}</span></div>
+</section>
+{% endif %}
+
+<form method="post" autocomplete="off" data-warn-unsaved>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button type="submit" name="action" value="save" class="offscreen" tabindex="-1" aria-hidden="true"></button>
+  <div class="grid grid-2">
+    <section class="card card-pad">
+      <h2 class="u-mb-14">{{ icon("users") }} {{ _("Responsibility") }}</h2>
+      <div class="form-grid">
+        {{ field("record_controller") }}
+        {{ field("record_representative") }}
+        {{ field("record_department") }}
+        {{ field("record_dpo") }}
+        {{ field("record_number", "span-3") }}
+        {{ field("record_since", "span-3") }}
+      </div>
+    </section>
+    <section class="card card-pad">
+      <h2 class="u-mb-14">{{ icon("document") }} {{ _("Purpose and legal basis") }}</h2>
+      <div class="form-grid">
+        {{ field("record_purposes") }}
+        {{ field("record_legal_basis") }}
+        {{ field("record_dpia") }}
+      </div>
+    </section>
+    <section class="card card-pad">
+      <h2 class="u-mb-14">{{ icon("server") }} {{ _("Operation and protection") }}</h2>
+      <div class="form-grid">
+        {{ field("record_processors") }}
+        {{ field("record_measures") }}
+        {{ field("record_transfers") }}
+      </div>
+    </section>
+    <section class="card card-pad">
+      <h2 class="u-mb-14">{{ icon("edit") }} {{ _("Further details") }}</h2>
+      <div class="form-grid">
+        {{ field("record_subjects") }}
+        {{ field("record_council") }}
+        {{ field("record_notes") }}
+      </div>
+    </section>
+  </div>
+  <div class="actions u-mt-20 u-jc-end">
+    {% if updated_at %}<span class="muted u-fs-13">{{ _("Last saved: {when}", when=updated_at|datetime) }}</span>{% endif %}
+    <button class="btn lg" name="action" value="save">{{ icon("check") }} {{ _("Save") }}</button>
+    <button class="btn primary lg" name="action" value="print">{{ icon("document") }} {{ _("Save and open print view") }}</button>
+  </div>
+</form>
+
+<section class="card card-pad u-mt-20">
+  <h2 class="u-mb-6">{{ icon("sparkle") }} {{ _("Filled in by AssetLotse") }}</h2>
+  <p class="muted u-fs-13_5">{{ _("These details come from the current settings and are up to date every time you open or print the document.") }}</p>
+  <div class="table-wrap"><table class="record-table">
+    <thead><tr><th>{{ _("Personal data") }}</th><th>{{ _("Content") }}</th><th>{{ _("Deletion") }}</th></tr></thead>
+    <tbody>{% for r in data_rows %}<tr><td><b>{{ r.title }}</b></td><td>{{ r.data }}</td><td>{{ r.deletion }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <p class="muted u-fs-13 u-m-8-0-0">{{ _("The print view also contains the groups of people, recipients, transfers to third countries, security measures and the rights of the persons concerned.") }}</p>
+</section>
+<p class="muted u-fs-13 u-mt-16">{{ _("The document is a working aid and not legal advice. The controller is responsible for its content.") }}</p>
+{% endblock %}

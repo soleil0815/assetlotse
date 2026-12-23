@@ -1,6 +1,6 @@
 # AssetLotse
 
-**Version 2.12.2** – see [CHANGELOG.md](CHANGELOG.md) for changes. · [Deutsche Version](README.de.md) · Developed by [helfi.space](https://helfi.space)
+**Version 2.13.0** – see [CHANGELOG.md](CHANGELOG.md) for changes. · [Deutsche Version](README.de.md) · Developed by [helfi.space](https://helfi.space)
 
 Web-based issuing and returning of equipment in institutes and offices: laptops, USB sticks, external drives, headsets, projectors, keys, work phones, cables … – everything that is handed out and comes back (no consumables). The goal: as simple as possible. Sign-in with local accounts or via Active Directory (Windows Server or Samba).
 
@@ -25,6 +25,7 @@ Web-based issuing and returning of equipment in institutes and offices: laptops,
 - **E-mail notifications** via SMTP – issue and return confirmations, due-date reminders, overdue notices, daily digest for managers.
 - **Active Directory / LDAP** – freely define which AD groups (or OUs) may sign in, manage or administer. AD groups can be mapped to AssetLotse groups.
 - **Automatic backups** – daily, the last 10 backups are kept (configurable).
+- **Record of processing activities** (Art. 30 GDPR) – filled in from the current settings, completed by you, ready to print for the data protection officer.
 - **Diagnostics** – findings about the installation at a glance and an **anonymized diagnostic package** to pass on when you need help.
 - German and English, responsive design with light and dark mode. Data stored in **SQLite** (default), optionally MySQL/MariaDB or PostgreSQL.
 
@@ -512,7 +513,9 @@ Enter the addresses of your **imprint and privacy policy** under *Administration
 
 The privacy policy (or your record of processing activities) should list what AssetLotse stores: name, username, e-mail address, group memberships, loans with dates (who received what, who issued/checked it in), a log of sent e-mails, the access log of confidential details (which manager revealed/changed them and when) and, with two-factor authentication, the registered keys. If the server is operated by someone other than the institution itself, you need a data processing agreement (Art. 28 GDPR). Involve your staff council when introducing it, since loans are linked to individual people.
 
-**Retention periods** (*Settings → Privacy → Retention*, default **12 months**): completed loans are deleted automatically the configured time after their return, and so are e-mail log entries. Only the number of loans per item is kept, so statistics stay correct. Active (including open-ended) and overdue loans and their reminder entries are never deleted. The job runs once a day; “Clean up now” or `flask --app wsgi apply-retention` runs it immediately. When a user is deleted, their loans are removed at once (the per-item count is kept). Unconfirmed self-registrations are deleted after 7 days. The **access log of confidential details** is also deleted after this period (with “never delete” it is kept until the item is deleted). State the retention periods in your privacy policy as well.
+**Record of processing activities (Art. 30 GDPR):** under *Administration → Privacy* there is a ready-made form for the management or the data protection officer. AssetLotse fills in what it stores, who receives it, when it is deleted and how it is protected – always from the current settings and only for features that are switched on. You add what only you know: controller, data protection officer, operation of the server and processors, your own measures, involvement of the staff council. Purposes, legal basis and the preliminary assessment for the data protection impact assessment are suggestions – check them; until the form is saved for the first time they are marked as suggestions, also in the print. **Save and open print view** shows the finished A4 document; empty fields become blank lines to fill in by hand, and the print dialog can save it as a PDF. The document is a working aid, not legal advice.
+
+**Retention periods** (*Settings → Privacy → Retention*, default **12 months**): completed loans are deleted automatically the configured time after their return, and so are e-mail log entries. Only the number of loans per item is kept, so statistics stay correct. Active (including open-ended) and overdue loans and their reminder entries are never deleted. The job runs once a day; “Clean up now” or `flask --app wsgi apply-retention` runs it immediately. When a user is deleted, their loans are removed at once (the per-item count is kept). Unconfirmed self-registrations are deleted after 7 days. The **access log of confidential details** is also deleted after this period (with “never delete” it is kept indefinitely, even if the item or the account is deleted). State the retention periods in your privacy policy as well.
 
 ## Security
 

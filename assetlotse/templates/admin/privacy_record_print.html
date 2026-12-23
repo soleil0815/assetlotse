@@ -1,0 +1,80 @@
+<!doctype html>
+{# Print page of the record of processing activities (2.13.0, privacy_record.py): A4, on its own without the menu.
+   Everything visible is part of the document except .screen-only. #}
+{% macro entry(key, lines=2) %}{% if values[key] %}<p class="entered">{{ values[key] }}</p>
+  {%- if first and fields[key].suggestion %}<p class="mark">{{ _("Suggestion by the program – not yet confirmed.") }}</p>{% endif %}
+  {%- else %}<div class="blank" aria-label="{{ _("to be filled in by hand") }}">{% for _i in range(lines) %}<span></span>{% endfor %}</div>{% endif %}{% endmacro %}
+{% macro items(list) %}<ul>{% for x in list %}<li>{{ x }}</li>{% endfor %}</ul>{% endmacro %}
+<html lang="{{ get_locale() }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>{{ _("Record of processing activities") }} – AssetLotse</title>
+  <link rel="icon" href="{{ brand.favicon_url or url_for('static', filename='img/favicon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/record.css') }}?v={{ asset_rev }}">
+  <script src="{{ url_for('static', filename='js/labels.js') }}?v={{ asset_rev }}" defer></script>
+</head>
+<body>
+  <header class="screen-only">
+    <button type="button" class="primary" data-print>{{ _("Print") }}</button>
+    <a href="{{ url_for('admin.privacy_record') }}">{{ _("Back to the form") }}</a>
+    <span>{{ _("For a PDF, choose “Save as PDF” as the printer in the print dialog.") }}</span>
+  </header>
+  <main>
+    <div class="title">
+      <h1>{{ _("Record of processing activities") }}</h1>
+      <p>{{ _("Record of the controller under Art. 30(1) GDPR") }}</p>
+    </div>
+    <table class="head">
+      <tr><th scope="row">{{ _("Processing activity") }}</th><td><b>{{ _("Management and issue of work equipment with AssetLotse") }}</b></td></tr>
+      <tr><th scope="row">{{ fields.record_number.label }}</th><td>{{ entry("record_number", 1) }}</td></tr>
+      <tr><th scope="row">{{ fields.record_since.label }}</th><td>{{ entry("record_since", 1) }}</td></tr>
+      <tr><th scope="row">{{ _p("document", "Status") }}</th><td>{{ _("Printed on {date}", date=today|day) }}{% if updated_at %} · {{ _("details last changed on {date}", date=updated_at|day) }}{% endif %} · {{ _("Version {version}", version=version) }}</td></tr>
+    </table>
+
+    <section><h2>1. {{ _("Responsibility") }}</h2>
+      <table class="head">
+        <tr><th scope="row">{{ fields.record_controller.label }}</th><td>{{ entry("record_controller", 3) }}</td></tr>
+        <tr><th scope="row">{{ fields.record_representative.label }}</th><td>{{ entry("record_representative", 1) }}</td></tr>
+        <tr><th scope="row">{{ fields.record_department.label }}</th><td>{{ entry("record_department") }}</td></tr>
+        <tr><th scope="row">{{ fields.record_dpo.label }}</th><td>{{ entry("record_dpo") }}</td></tr>
+      </table></section>
+
+    <section><h2>2. {{ _("Purpose and legal basis") }}</h2>
+      <h3>{{ fields.record_purposes.label }}</h3>{{ entry("record_purposes", 3) }}
+      <h3>{{ fields.record_legal_basis.label }}</h3>{{ entry("record_legal_basis", 3) }}</section>
+
+    <section><h2>3. {{ _("Groups of people concerned") }}</h2>{{ items(subjects) }}
+      {% if values.record_subjects %}{{ entry("record_subjects") }}{% endif %}</section>
+
+    <section><h2>4. {{ _("Personal data and time limits for erasure") }}</h2>
+      <table class="data"><thead><tr><th>{{ _("Category") }}</th><th>{{ _("Content") }}</th><th>{{ _("Deletion") }}</th></tr></thead>
+        <tbody>{% for r in data_rows %}<tr><th scope="row">{{ r.title }}</th><td>{{ r.data }}</td><td>{{ r.deletion }}</td></tr>{% endfor %}</tbody></table>
+      <p>{{ _("Special categories of personal data (Art. 9 GDPR) are not intended.") }}</p></section>
+
+    <section><h2>5. {{ _("Recipients") }}</h2>{{ items(recipients) }}
+      <h3>{{ fields.record_processors.label }}</h3>{{ entry("record_processors", 3) }}</section>
+
+    <section><h2>6. {{ fields.record_transfers.label }}</h2>{{ items(transfers) }}
+      {% if values.record_transfers %}{{ entry("record_transfers") }}{% endif %}</section>
+
+    <section><h2>7. {{ _("Technical and organizational measures (Art. 32 GDPR)") }}</h2>
+      <table class="data two"><tbody>{% for name, text in measures %}<tr><th scope="row">{{ name }}</th><td>{{ text }}</td></tr>{% endfor %}</tbody></table>
+      <h3>{{ fields.record_measures.label }}</h3>{{ entry("record_measures", 4) }}</section>
+
+    <section><h2>8. {{ _("Rights of the persons concerned") }}</h2>{{ items(rights) }}</section>
+
+    <section><h2>9. {{ _("Assessment and involvement") }}</h2>
+      <h3>{{ fields.record_dpia.label }}</h3>{{ entry("record_dpia", 3) }}
+      <h3>{{ fields.record_council.label }}</h3>{{ entry("record_council", 2) }}
+      {% if values.record_notes %}<h3>{{ fields.record_notes.label }}</h3>{{ entry("record_notes") }}{% endif %}</section>
+
+    <section class="signatures">
+      <div><span></span>{{ _("Place, date, signature") }}<br><b>{{ fields.record_controller.label }}</b></div>
+      <div><span></span>{{ _("Place, date, signature") }}<br><b>{{ fields.record_dpo.label }}</b></div>
+    </section>
+    <p class="foot">{{ _("Sections 3 to 8 describe the settings of the program at the time of printing. The document is a working aid and not legal advice; the controller is responsible for its content.") }}</p>
+  </main>
+</body>
+</html>
