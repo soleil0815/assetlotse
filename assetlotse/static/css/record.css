@@ -48,6 +48,7 @@ td .blank:has(span:only-child) span { height: 5mm; }
   .data tr, .data th, .data td { display: block; width: auto !important; border-width: 0; }
   .data tr { border-bottom: 1px solid #9aa5b1; padding: 6px 0; }
   .data th, .data td { padding: 2px 0; background: none !important; }
+  .data td[data-label]::before { content: attr(data-label) ": "; font-weight: 600; }
 }
 @media print {
   .screen-only { display: none !important; }

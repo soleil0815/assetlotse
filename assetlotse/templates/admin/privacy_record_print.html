@@ -50,7 +50,7 @@
 
     <section><h2>4. {{ _("Personal data and time limits for erasure") }}</h2>
       <table class="data"><thead><tr><th>{{ _("Category") }}</th><th>{{ _("Content") }}</th><th>{{ _("Deletion") }}</th></tr></thead>
-        <tbody>{% for r in data_rows %}<tr><th scope="row">{{ r.title }}</th><td>{{ r.data }}</td><td>{{ r.deletion }}</td></tr>{% endfor %}</tbody></table>
+        <tbody>{% for r in data_rows %}<tr><th scope="row">{{ r.title }}</th><td data-label="{{ _("Content") }}">{{ r.data }}</td><td data-label="{{ _("Deletion") }}">{{ r.deletion }}</td></tr>{% endfor %}</tbody></table>
       <p>{{ _("Special categories of personal data (Art. 9 GDPR) are not intended.") }}</p></section>
 
     <section><h2>5. {{ _("Recipients") }}</h2>{{ items(recipients) }}

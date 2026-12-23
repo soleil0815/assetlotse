@@ -118,7 +118,13 @@ class FormTests(Base):
         c.post(FORM, data={**data, "record_checked": "1"})
         self.assertNotIn("Vorschlag des Programms", c.get(PRINT).get_data(as_text=True))
         self.assertNotIn("Vorschlag – bitte prüfen", c.get(FORM).get_data(as_text=True))
+        with self.app.test_request_context(), i18n.force_locale("en"):     # shown and saved in the other language
+            before = record.updated_at()
+            same = {**record.values(), "record_checked_shown": "1", "record_checked": "1"}
+            self.assertFalse(record.save(same, datetime(2030, 1, 1)))
+            self.assertEqual(record.updated_at(), before)
         c.post(FORM, data=data)                                  # tick removed again
+        self.assertEqual(get_setting("record_dpia"), record.SUGGESTED)   # stays marked if a later version rewords it
         self.assertEqual(get_setting("record_checked"), "0")
 
     def suggestion(self, field):
@@ -246,8 +252,8 @@ class LiveDetailsTests(Base):
             set_setting(key, value)
         text = self.texts(https=False)
         self.assertIn("Derzeit unbegrenzt", text)
-        self.assertIn("Pflicht für Verwalter und Administratoren beim Zugriff von außen; im internen Netz wird der "
-                      "zweite Faktor nicht abgefragt.", text)
+        self.assertIn("Pflicht für Verwalter und Administratoren beim Zugriff von außen; bei der Anmeldung im internen Netz "
+                      "wird der zweite Faktor nicht abgefragt.", text)
         self.assertIn("Ohne Aktivität: für Administratoren nach 0,5 Stunden; sonst abgeschaltet.", text)
         self.assertNotIn("GitHub", text)
         self.assertIn("nicht an wen", text)
@@ -270,6 +276,8 @@ class LiveDetailsTests(Base):
                 ("12", "24", "", "Ohne Aktivität: für alle nach 12 Stunden."),            # the shorter one applies
                 ("12", "1", "4", "für alle nach 12 Stunden, für Administratoren nach 1 Stunde, beim Zugriff von außen nach 4"),
                 ("0", "", "2", "beim Zugriff von außen nach 2 Stunden; sonst abgeschaltet."),
+                ("720", "", "4", "Ohne Aktivität: beim Zugriff von außen nach 4 Stunden; sonst abgeschaltet. Eine Anmeldung, "
+                                 "die 14 Tage"),                                          # expires earlier anyway
                 ("abc", "inf", "nan", "Automatische Abmeldung: Abgeschaltet.")):          # damaged settings: no crash
             set_setting("session_idle_hours", everyone)
             set_setting("session_idle_hours_admin", admin)
@@ -288,9 +296,20 @@ class LiveDetailsTests(Base):
         with self.app.test_request_context():
             self.assertLessEqual({"admin.email", "admin.ldap"}, {p.endpoint for p in record.open_points(True)})
 
+        set_setting("ldap_verify_cert", "1")
+        set_setting("ldap_check_hostname", "0")
+        self.assertIn("der Servername im Zertifikat wird aber nicht geprüft", self.texts())
+
+    def test_directory_server_without_service_account(self):
+        self.everything_on()
+        self.assertIn("gesuchte Namen an der Ausgabetheke. Bei der Selbstregistrierung", self.texts())
+        set_setting("ldap_bind_dn", "")
+        self.assertNotIn("gesuchte Namen", self.texts())
+        self.assertIn("Passwort bei der Anmeldung, um sie zu prüfen", self.texts())
+
     def test_voluntary_second_factor_not_requested_internally(self):
         set_setting("mfa_internal", "skip")
-        self.assertIn("Für alle freiwillig; im internen Netz wird sie auch bei Personen", self.texts())
+        self.assertIn("Für alle freiwillig; bei der Anmeldung im internen Netz wird sie auch bei Personen", self.texts())
 
     def test_directory_data_of_accounts_after_ad_was_switched_off(self):
         self.assertNotIn("Verzeichnispfad", self.texts())
