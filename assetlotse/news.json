@@ -2,6 +2,20 @@
   "_info": "Neuigkeiten in der App (Seite /neuigkeiten). Pro Version kurze Einträge für die Menschen, die AssetLotse benutzen – nicht das technische CHANGELOG. kind: feature | security | fix. audience: all | manager | admin (wer es sieht; Admins sehen alles). Neueste zuerst.",
   "entries": [
     {
+      "version": "2.13.0",
+      "date": "2026-12-23",
+      "kind": "feature",
+      "audience": "admin",
+      "de": {
+        "title": "Verzeichnis von Verarbeitungstätigkeiten zum Ausdrucken",
+        "text": "Unter „Datenschutz“ in der Administration finden Sie jetzt ein Formular für die Leitung oder die Datenschutzbeauftragten (Art. 30 DSGVO). Was AssetLotse speichert, wann es gelöscht wird und wie es geschützt ist, trägt das Programm aus den aktuellen Einstellungen selbst ein. Sie ergänzen Verantwortliche, Betrieb des Servers und eigene Maßnahmen und drucken das Dokument aus. Leere Felder werden zu Schreiblinien."
+      },
+      "en": {
+        "title": "Record of processing activities to print",
+        "text": "Under “Privacy” in the administration there is now a form for the management or the data protection officer (Art. 30 GDPR). The program fills in what AssetLotse stores, when it is deleted and how it is protected from the current settings. You add the controller, the operation of the server and your own measures, and print the document. Empty fields become blank lines."
+      }
+    },
+    {
       "version": "2.12.2",
       "date": "2026-12-10",
       "kind": "security",

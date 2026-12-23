@@ -669,6 +669,35 @@ def _save_idle_settings():
     set_setting("session_end_on_close", form_bool("session_end_on_close"))
 
 
+# ---------------------------------------------------------------- Record of processing activities (2.13.0)
+
+@bp.route("/datenschutz", methods=["GET", "POST"])
+@admin_required
+def privacy_record():
+    """Form for the record of processing activities (Art. 30 GDPR); the program fills in what it does itself."""
+    from .. import privacy_record as record
+    if request.method == "POST":
+        changed = record.save(request.form.to_dict())
+        db.session.commit()
+        if changed:
+            log.info("Record of processing activities saved by %s", personal(current_user.username))
+        if request.form.get("action") == "print":
+            return redirect(url_for("admin.privacy_record_print"))
+        flash(_("Details saved."), "success")
+        return redirect(url_for("admin.privacy_record"))
+    return render_template("admin/privacy_record.html", open_points=record.open_points(request.is_secure),
+                           **record.context(request.is_secure))
+
+
+@bp.route("/datenschutz/druck")
+@admin_required
+def privacy_record_print():
+    """The finished document as a page of its own (A4); empty fields become blank lines to fill in by hand."""
+    from .. import privacy_record as record
+    return render_template("admin/privacy_record_print.html", today=datetime.now(),
+                           **record.context(request.is_secure))
+
+
 # ---------------------------------------------------------------- Active Directory / LDAP
 
 def _would_lock_out_self(cfg: dict) -> str | None:

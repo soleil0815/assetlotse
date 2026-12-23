@@ -1,0 +1,56 @@
+/* Print page of the record of processing activities (templates/admin/privacy_record_print.html): A4, black on white. */
+@page { size: A4; margin: 18mm 17mm 18mm 20mm; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: #fff; color: #1a2026; }
+body { font: 10pt/1.45 Helvetica, Arial, "Liberation Sans", sans-serif; overflow-wrap: anywhere; hyphens: auto; }
+h1 { font-size: 17pt; line-height: 1.2; margin: 0 0 1mm; }
+h2 { font-size: 12pt; margin: 5.5mm 0 2mm; padding-bottom: 1mm; border-bottom: .3mm solid #1a2026; break-after: avoid; }
+h3 { font-size: 10pt; margin: 3.5mm 0 1mm; break-after: avoid; }
+p { margin: 0 0 1.5mm; orphans: 3; widows: 3; }
+ul { margin: 0 0 1.5mm; padding-left: 5mm; }
+li { margin-bottom: .8mm; }
+.title p { color: #4b5560; margin-bottom: 4mm; }
+.entered { white-space: pre-line; }
+.mark { font-size: 8.5pt; font-style: italic; color: #4b5560; }
+table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+th, td { text-align: left; vertical-align: top; padding: 1.4mm 2mm; border: .2mm solid #9aa5b1; }
+td > :last-child { margin-bottom: 0; }
+tr { break-inside: avoid; }
+.head th { width: 32%; font-weight: 600; background: #f3f5f7; }
+.data { font-size: 9pt; }
+.data th { width: 21%; font-weight: 600; }
+.data thead th { background: #f3f5f7; }
+.data thead th:nth-child(2) { width: 47%; }
+.data thead th:nth-child(3) { width: 32%; }
+table + p { margin-top: 2mm; }
+.data.two th { width: 26%; background: #f3f5f7; }
+/* blank lines for entries by hand */
+.blank span { display: block; height: 7.5mm; border-bottom: .2mm solid #7b8794; }
+td .blank span:last-child { border-bottom-color: transparent; }
+td .blank:has(span:only-child) span { height: 5mm; }
+.signatures { display: flex; gap: 12mm; margin-top: 8mm; font-size: 9pt; break-inside: avoid; }
+.signatures div { flex: 1; }
+.signatures span { display: block; height: 12mm; border-bottom: .3mm solid #1a2026; margin-bottom: 1mm; }
+.foot { margin-top: 5mm; font-size: 8pt; color: #4b5560; }
+
+@media screen {
+  html, body { background: #e6eaed; }
+  header { position: sticky; top: 0; display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; padding: 10px 20px;
+           background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .2); font-size: 14px; color: #4b5560; }
+  header button { font: inherit; padding: 8px 18px; border-radius: 8px; border: 0; cursor: pointer; background: #0b7285; color: #fff; }
+  header a { color: #0b7285; }
+  main { width: 210mm; max-width: 100%; margin: 20px auto; padding: 18mm 17mm 18mm 20mm; background: #fff;
+         box-shadow: 0 1px 6px rgba(0, 0, 0, .2); }
+}
+@media screen and (max-width: 700px) {
+  main { margin: 0; padding: 20px 14px; box-shadow: none; }
+  .data thead { display: none; }
+  .data tr, .data th, .data td { display: block; width: auto !important; border-width: 0; }
+  .data tr { border-bottom: 1px solid #9aa5b1; padding: 6px 0; }
+  .data th, .data td { padding: 2px 0; background: none !important; }
+  .data td[data-label]::before { content: attr(data-label) ": "; font-weight: 600; }
+}
+@media print {
+  .screen-only { display: none !important; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

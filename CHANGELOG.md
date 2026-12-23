@@ -2,6 +2,26 @@
 
 The current version is shown at the bottom left of the sidebar after signing in.
 
+## 2.13.0 – 2026-12-23
+
+**New**
+- **Record of processing activities (Art. 30 GDPR)** under Administration → Privacy: a form for the management or the
+  data protection officer that can be completed, saved and printed (A4, or as a PDF from the print dialog).
+  - AssetLotse writes what it does itself – personal data and time limits for erasure, groups of people, recipients,
+    transfers to third countries, technical measures, rights of the persons concerned – from the **current settings**,
+    each time the page is opened; only features that are switched on are listed.
+  - The organization adds what only it knows: controller, data protection officer, operation of the server and
+    processors, own measures, staff council … Purposes, legal basis and the preliminary assessment of a data protection
+    impact assessment start with a suggestion, which is marked as such (also in the print) until someone confirms it.
+  - Empty fields become blank lines to fill in by hand. A list above the form names what is still missing or worth a
+    look (no HTTPS, no retention period, unencrypted mail server …); it is not printed.
+- The details are stored as settings `record_*`; the diagnostic package only shows whether they are set. A test makes
+  sure that every table with personal data is described in the document.
+
+**Docs**
+- README: with “never delete”, the access log of confidential details stays indefinitely (not only until the item is
+  deleted).
+
 ## 2.12.2-s1 – 2026-12-17
 
 Security update: same program as 2.12.2, only updated packages.
