@@ -2,8 +2,8 @@
 {# Print page of the record of processing activities (2.13.0, privacy_record.py): A4, on its own without the menu.
    Everything visible is part of the document except .screen-only. #}
 {% macro entry(key, lines=2) %}{% if values[key] %}<p class="entered">{{ values[key] }}</p>
-  {%- if first and fields[key].suggestion %}<p class="mark">{{ _("Suggestion by the program – not yet confirmed.") }}</p>{% endif %}
-  {%- else %}<div class="blank" aria-label="{{ _("to be filled in by hand") }}">{% for _i in range(lines) %}<span></span>{% endfor %}</div>{% endif %}{% endmacro %}
+  {%- if key in unconfirmed %}<p class="mark">{{ _("Suggestion by the program – not yet confirmed.") }}</p>{% endif %}
+  {%- else %}<div class="blank" role="img" aria-label="{{ _("to be filled in by hand") }}">{% for _i in range(lines) %}<span></span>{% endfor %}</div>{% endif %}{% endmacro %}
 {% macro items(list) %}<ul>{% for x in list %}<li>{{ x }}</li>{% endfor %}</ul>{% endmacro %}
 <html lang="{{ get_locale() }}">
 <head>
@@ -74,7 +74,7 @@
       <div><span></span>{{ _("Place, date, signature") }}<br><b>{{ fields.record_controller.label }}</b></div>
       <div><span></span>{{ _("Place, date, signature") }}<br><b>{{ fields.record_dpo.label }}</b></div>
     </section>
-    <p class="foot">{{ _("Sections 3 to 8 describe the settings of the program at the time of printing. The document is a working aid and not legal advice; the controller is responsible for its content.") }}</p>
+    <p class="foot">{{ _("The details of the program in sections 3 to 8 describe its settings at the time of printing. The document is a working aid and not legal advice; the controller is responsible for its content.") }}</p>
   </main>
 </body>
 </html>

@@ -2,9 +2,9 @@
 @page { size: A4; margin: 18mm 17mm 18mm 20mm; }
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; background: #fff; color: #1a2026; }
-body { font: 10pt/1.45 Helvetica, Arial, "Liberation Sans", sans-serif; overflow-wrap: anywhere; hyphens: manual; }
+body { font: 10pt/1.45 Helvetica, Arial, "Liberation Sans", sans-serif; overflow-wrap: anywhere; hyphens: auto; }
 h1 { font-size: 17pt; line-height: 1.2; margin: 0 0 1mm; }
-h2 { font-size: 12pt; margin: 7mm 0 2mm; padding-bottom: 1mm; border-bottom: .3mm solid #1a2026; break-after: avoid; }
+h2 { font-size: 12pt; margin: 5.5mm 0 2mm; padding-bottom: 1mm; border-bottom: .3mm solid #1a2026; break-after: avoid; }
 h3 { font-size: 10pt; margin: 3.5mm 0 1mm; break-after: avoid; }
 p { margin: 0 0 1.5mm; orphans: 3; widows: 3; }
 ul { margin: 0 0 1.5mm; padding-left: 5mm; }
@@ -28,10 +28,10 @@ table + p { margin-top: 2mm; }
 .blank span { display: block; height: 7.5mm; border-bottom: .2mm solid #7b8794; }
 td .blank span:last-child { border-bottom-color: transparent; }
 td .blank:has(span:only-child) span { height: 5mm; }
-.signatures { display: flex; gap: 12mm; margin-top: 14mm; font-size: 9pt; break-inside: avoid; }
+.signatures { display: flex; gap: 12mm; margin-top: 8mm; font-size: 9pt; break-inside: avoid; }
 .signatures div { flex: 1; }
 .signatures span { display: block; height: 12mm; border-bottom: .3mm solid #1a2026; margin-bottom: 1mm; }
-.foot { margin-top: 7mm; font-size: 8pt; color: #4b5560; }
+.foot { margin-top: 5mm; font-size: 8pt; color: #4b5560; }
 
 @media screen {
   html, body { background: #e6eaed; }
@@ -44,6 +44,10 @@ td .blank:has(span:only-child) span { height: 5mm; }
 }
 @media screen and (max-width: 700px) {
   main { margin: 0; padding: 20px 14px; box-shadow: none; }
+  .data thead { display: none; }
+  .data tr, .data th, .data td { display: block; width: auto !important; border-width: 0; }
+  .data tr { border-bottom: 1px solid #9aa5b1; padding: 6px 0; }
+  .data th, .data td { padding: 2px 0; background: none !important; }
 }
 @media print {
   .screen-only { display: none !important; }

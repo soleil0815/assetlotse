@@ -6,8 +6,10 @@ protection officer, own measures …) and print it for the management or the dat
 * What the program does itself – stored data, retention, recipients, security measures – is written from the current
   settings every time the page is opened. It is never stored, so the document always matches the installation.
 * What the organization enters is stored in the settings ``record_*`` (FIELDS). Three fields start with a suggestion
-  from the program; it is marked as such until the form has been saved once. From then on exactly what was saved
-  applies – also an empty field.
+  from the program. An unchanged suggestion is marked as such, also in the print, until someone ticks "checked". Once
+  saved, exactly what was saved applies – also an empty field.
+* Every sentence must be true for every combination of settings. What the program cannot know (where a mail server is,
+  who else can reach the page over HTTP) is not claimed but named as something to check.
 * Empty fields appear in the print as blank lines to fill in by hand.
 
 Whoever changes what personal data the program stores, how long it is kept or who receives it, changes this file, the
@@ -16,13 +18,15 @@ personal data is described here).
 """
 from __future__ import annotations
 
+import math
+import re
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 
-from .i18n import LazyString, _, _l, _n
-from .models import DEFAULT_SETTINGS, Setting, db, get_bool, get_int, get_setting, set_setting
+from .i18n import LANGUAGES, LazyString, _, _l, _n, force_locale, get_locale
+from .models import DEFAULT_SETTINGS, User, get_bool, get_int, get_setting, set_setting
 
 LONG, SHORT = 4000, 200      # characters per field
 
@@ -59,7 +63,8 @@ def _dpia() -> str:
 
 FIELDS: tuple[Field, ...] = (
     Field("record_controller", _l("Controller"),
-          _l("Name, address, phone and email of the organization (Art. 4(7) GDPR)."), required=True),
+          _l("Name, address, phone and email of the organization (Art. 4(7) GDPR); if there are any, also joint "
+             "controllers and a representative in the EU (Art. 27 GDPR)."), required=True),
     Field("record_representative", _l("Represented by"), _l("Management, e.g. managing director or director."),
           long=False),
     Field("record_department", _l("Responsible department and contact person"),
@@ -70,7 +75,8 @@ FIELDS: tuple[Field, ...] = (
     Field("record_since", _l("In use since"), None, long=False),
     Field("record_purposes", _l("Purposes of the processing"), None, required=True, suggestion=_purposes),
     Field("record_legal_basis", _l("Legal basis"),
-          _l("Delete what does not apply – your data protection officer decides."), required=True,
+          _l("Delete what does not apply. National rules on employee data may apply in addition – your data protection "
+             "officer decides."), required=True,
           suggestion=_legal_basis),
     Field("record_subjects", _l("Further groups of people"),
           _l("Only if other people than those named by the program receive items, e.g. guests, students or service providers.")),
@@ -104,25 +110,58 @@ def updated_at() -> datetime | None:
         return None
 
 
+def _is_suggestion(field: Field, text: str) -> bool:
+    """Is the text the unchanged suggestion – in any language of the interface?"""
+    if field.suggestion is None:
+        return False
+    for lang in LANGUAGES:
+        with force_locale(lang):
+            if text == field.suggestion():
+                return True
+    return False
+
+
 def values() -> dict[str, str]:
-    """Current text of every field; before the first save the suggestions of the program."""
+    """Current text of every field. Before the first save the suggestions of the program; an unchanged suggestion
+    follows the language of the page."""
     first = not saved()
-    return {f.key: f.suggestion() if first and f.suggestion else get_setting(f.key) for f in FIELDS}
+    out = {}
+    for f in FIELDS:
+        text = get_setting(f.key)
+        if f.suggestion and (first or _is_suggestion(f, text)):
+            text = f.suggestion()
+        out[f.key] = text
+    return out
+
+
+def unconfirmed(current: dict[str, str]) -> set[str]:
+    """Fields that still show the suggestion of the program while nobody has ticked "checked" – marked in the form
+    and in the print."""
+    if get_bool("record_checked"):
+        return set()
+    return {f.key for f in FIELDS if f.suggestion and current[f.key] == f.suggestion()}
 
 
 def save(form: dict[str, Any], now: datetime | None = None) -> bool:
-    """Store the form (not committed). Returns whether anything changed."""
+    """Store the form (not committed). Fields missing in the form stay as they are. Returns whether anything changed."""
     changed = not saved()
+    new = {}
     for f in FIELDS:
+        if f.key not in form:
+            if not saved() and f.suggestion:
+                new[f.key] = f.suggestion()
+            continue
         # browsers send CRLF but count a line break as one character (maxlength)
         text = str(form.get(f.key) or "").replace("\r\n", "\n").replace("\r", "\n").strip()
         if not f.long:
             text = " ".join(text.split())
-        text = text[:LONG if f.long else SHORT]
-        if text != get_setting(f.key):
+        new[f.key] = text[:LONG if f.long else SHORT]
+    if "record_checked_shown" in form:
+        new["record_checked"] = "1" if form.get("record_checked") else "0"
+    for key, text in new.items():
+        if text != get_setting(key):
+            set_setting(key, text)
             changed = True
-        if text != get_setting(f.key) or db.session.get(Setting, f.key) is None:
-            set_setting(f.key, text)
     if changed:
         set_setting("record_updated_at", (now or datetime.now()).replace(microsecond=0).isoformat())
     return changed
@@ -155,9 +194,10 @@ def data_rows() -> list[DataRow]:
     period = (_("{period} after the return; loans still running are kept.", period=_months(months)) if months else
               _("Not limited at present – completed loans are kept until the account or the item is deleted."))
     log_period = _("After {period}.", period=_months(months)) if months else _("Not limited at present.")
-    account = _("Name, username, email address, role, groups, language and notification setting, creation and last "
-                "sign-in; for local accounts the password as a salted hash.")
-    if ldap_enabled():
+    account = _("Name, username, email address (also a new one not yet confirmed), role, groups, status (active, locked, "
+                "awaiting approval), language and notification setting, creation and last sign-in; for local accounts "
+                "the password as a salted hash.")
+    if ldap_enabled() or User.query.filter(User.auth_source == "ldap").first() is not None:   # stored even when AD is off
         account += " " + _("For Active Directory accounts also the directory path and the fixed directory ID, but "
                            "never the password.")
     rows = [
@@ -170,13 +210,20 @@ def data_rows() -> list[DataRow]:
         DataRow(_("Items"), _("Free-text fields (name, description, location) can contain a reference to a person if "
                               "someone enters it there; who created the entry."),
                 _("When the item is deleted or the entry is changed."), ("assets",)),
+        DataRow(_("Photos of items"), _("Photos uploaded for items; people can only be recognised if they are in the "
+                                        "picture."),
+                _("Not automatic: the picture files stay in the data folder even after the photo or the item has been "
+                  "removed, until the administration of the server deletes them.")),
+        DataRow(_("Confidential details of items"), _("Content entered by managers, e.g. recovery keys, PINs or "
+                                                      "passwords (encrypted); can belong to a person's device."),
+                _("When they are removed or the item is deleted.")),
         DataRow(_("Log of confidential details"), _("Who viewed, changed or deleted the confidential details of which "
                                                     "item and when."), log_period, ("secret_access",)),
         DataRow(_("Email log"), _("Recipient address, subject, time and result of the messages sent by the program – "
                                   "not their text."),
                 log_period + (" " + _("Entries of loans still running are kept.") if months else ""), ("mail_log",)),
         DataRow(_("Sign-ins"), _("Current sign-ins with start and last use (without IP address and browser); failed "
-                                 "attempts with username and IP address."),
+                                 "attempts to sign in or to confirm a password with username and IP address."),
                 _("Sign-ins when signing out, at the latest after {idle} without use; failed attempts after one day.",
                   idle=_days(14)), ("user_sessions", "login_attempts")),
         DataRow(_("Two-factor authentication and passkeys"), _("Only for people who set it up: encrypted secret of the "
@@ -195,20 +242,28 @@ def data_rows() -> list[DataRow]:
                               hours=_n("{n} hour", "{n} hours", int(ad_cache.interval().total_seconds() // 3600))),
                             ("directory_people",)))
     if get_setting("registration_mode") != "off":
-        rows.append(DataRow(_("Self-registration"), _("Name, username and email address entered by the person."),
-                            _("Unconfirmed registrations after {days}, otherwise like user accounts.", days=_days(7))))
+        rows.append(DataRow(_("Self-registration"), _("Name, username and email address entered by the person; IP address of every registration "
+                              "attempt."),
+                            _("Unconfirmed registrations after {days}, IP addresses after one day, otherwise like user "
+                              "accounts.", days=_days(7))))
     rows.append(DataRow(_("Program log"), _("Technical messages; they can contain usernames and IP addresses."),
                         _("Continuously: at most about {size} MB, the oldest lines are dropped. The output of the "
                           "container follows the rules of the server.", size=2 * applog.MAX_BYTES // 1_000_000)))
     if backup.supported():
         if get_bool("backup_enabled"):
             text = _("Daily backups after about {days}; backups made by hand, before a restore and before an update "
-                     "after at most {other}. The newest backup always stays.",
-                     days=_days(backup.keep_count()), other=_days(backup.OTHER_MAX_DAYS))
+                     "after about {other}. The newest backup always stays; if the daily backup fails, older ones stay "
+                     "longer.", days=_days(backup.keep_count()), other=_days(backup.OTHER_MAX_DAYS))
         else:
-            text = _("Automatic backup is switched off: the newest {n} backups made by hand are kept, backups before an "
-                     "update at most {other}.", n=backup.keep_count(), other=_days(backup.OTHER_MAX_DAYS))
-        rows.append(DataRow(_("Backups"), _("Copy of the whole database, including data deleted in the meantime."), text))
+            text = _("Automatic backup is switched off, old backups are only removed when a new one is made: then the "
+                     "newest {n} made by hand or before a restore and the newest {n} earlier automatic ones stay, without "
+                     "a time limit; backups before an update at most {other}.",
+                     n=backup.keep_count(), other=_days(backup.OTHER_MAX_DAYS))
+        rows.append(DataRow(_("Backups"), _("Copy of the whole database, including data deleted in the meantime; without "
+                                            "the photos."), text))
+    else:
+        rows.append(DataRow(_("Backups"), _("The program does not back up this type of database itself."),
+                            _("According to the rules of whoever backs up the database.")))
     return rows
 
 
@@ -227,9 +282,13 @@ def recipients() -> list[str]:
     from .ldap_auth import ldap_enabled
     from .mailer import mail_active
     visibility = get_setting("catalog_visibility")
-    out = [_("Administrators: all data in the program, except passwords and two-factor secrets."),
-           _("Managers: name, username and email address of all users (search at the issue desk); loans only for the items "
-             "they manage; confidential details only for items of their own groups."),
+    out = [_("Administrators: all data in the program. Passwords and two-factor secrets are not displayed; backups that "
+             "administrators can download contain them as hashes or encrypted."),
+           (_("Managers: name, username and email address of all users and of the people from Active Directory who may "
+              "sign in (search at the issue desk); loans only for the items they manage; confidential details only for "
+              "items of their own groups.") if ldap_enabled() and get_setting("ldap_bind_dn") else
+            _("Managers: name, username and email address of all users (search at the issue desk); loans only for the "
+              "items they manage; confidential details only for items of their own groups.")),
            _("Staff members: their own data and loans; confidential details only of an item issued to them and only if "
              "this has been allowed for the item.") + " " + (
                _("In the inventory they see whether an item is issued, but not to whom.")
@@ -237,44 +296,65 @@ def recipients() -> list[str]:
     if mail_active():
         out.append(_("Mail server {host}: recipient address and text of the notifications.", host=get_setting("smtp_host")))
     if ldap_enabled():
-        out.append(_("Active Directory server {host}: username and password at sign-in, to check them.",
+        out.append(_("Active Directory server {host}: username and password at sign-in, usernames for regular checks of the "
+                     "accounts, names searched for at the issue desk.",
                      host=get_setting("ldap_server")))
     return out
 
 
 def transfers() -> list[str]:
     from .updatecheck import enabled as update_check
-    out = [_("The program itself does not transfer any data of the users to third countries. Fonts, scripts and images "
-             "come from the program's own server, there is no tracking and no analytics service.")]
+    from .ldap_auth import ldap_enabled
+    from .mailer import mail_active
+    out = [_("The program uses no external services: fonts, scripts and images come from its own server, there is no "
+             "tracking and no analytics service.")]
+    if mail_active() or ldap_enabled():
+        out.append(_("Data of the users goes to the servers named under “Recipients”. The program cannot tell whether one "
+                     "of them is operated in a third country; the controller has to check this."))
     if update_check():
         out.append(_("Once a day the server asks GitHub (USA) for the newest version. GitHub sees the IP address of the "
                      "server, but no data of the users."))
     return out
 
 
-def _hours_text(value: str) -> str:
-    from .i18n import get_locale
-    text = f"{float(value):g}"          # "12" or "0.5"
+def _hours_text(hours: float) -> str:
+    text = f"{hours:g}"          # "12" or "0.5"
     return _("{n} hour" if text == "1" else "{n} hours", n=text.replace(".", ",") if get_locale() == "de" else text)
 
 
 def _idle_text() -> str:
+    """The limits that really apply: the shortest one that fits a person and a connection (idle.limit_seconds)."""
     from . import idle
-    everyone = get_setting("session_idle_hours", idle.env_default())
-    parts = [_("for everyone after {hours}", hours=_hours_text(everyone))] if float(everyone or 0) > 0 else []
+
+    def limit(key: str, default: str = "") -> float:
+        hours = idle._hours(key, default)
+        return hours if math.isfinite(hours) and hours > 0 else math.inf       # inf = no limit
+    everyone = limit("session_idle_hours", idle.env_default())
+    parts = [] if everyone == math.inf else [_("for everyone after {hours}", hours=_hours_text(everyone))]
     for key, label in (("session_idle_hours_admin", _l("for administrators after {hours}")),
                        ("session_idle_hours_external", _l("for access from outside after {hours}"))):
-        value = get_setting(key)
-        if value and float(value) > 0:
-            parts.append(_(label.msg, hours=_hours_text(value)))
+        if limit(key) < everyone:
+            parts.append(_(label.msg, hours=_hours_text(limit(key))))
+    unused = _("An unused sign-in expires after {days}.", days=_days(14))
     if not parts:
-        return _("Switched off; an unused sign-in expires after {days}.", days=_days(14))
+        return _("Switched off.") + " " + unused
+    if everyone == math.inf:
+        return _("Without activity: {list}; otherwise switched off.", list=", ".join(parts)) + " " + unused
     return _("Without activity: {list}.", list=", ".join(parts))
 
 
 def _ldap_encrypted() -> bool:
-    return (get_setting("ldap_security") in ("starttls", "ldaps")
-            or get_setting("ldap_server").strip().lower().startswith("ldaps://"))
+    """Is the connection to every configured server encrypted? (same rules as ldap_auth.Directory)"""
+    if get_setting("ldap_security") in ("starttls", "ldaps"):
+        return True
+    servers = [x for x in re.split(r"[,\s]+", get_setting("ldap_server")) if x]
+    return bool(servers) and all(h.lower().startswith("ldaps://") for h in servers)
+
+
+def _tls_state(encrypted: bool, verified: bool) -> str:
+    if not encrypted:
+        return _("not encrypted")
+    return _("encrypted (TLS)") if verified else _("encrypted (TLS), but the certificate is not checked")
 
 
 def measures(https: bool) -> list[tuple[str, str]]:
@@ -288,13 +368,15 @@ def measures(https: bool) -> list[tuple[str, str]]:
         required += {"optional": _(" when accessing from outside; voluntary on the internal network"),
                      "skip": _(" when accessing from outside; not requested on the internal network")}.get(
                          twofa.internal_mode(), "")
-    transport = [_("Browser: {state}", state=_("encrypted (HTTPS)") if https else _("not encrypted (HTTP)"))]
+    elif twofa.internal_mode() == "skip":
+        required += _("; on the internal network it is not requested even from those who have set it up")
+    transport = [_("Browser: opened over HTTPS (encrypted) when this document was created") if https else
+                 _("Browser: opened without encryption (HTTP) when this document was created")]
     if mail_active():
-        transport.append(_("Mail server: {state}", state=_("not encrypted") if get_setting("smtp_security") == "none"
-                           else _("encrypted (TLS)")))
+        transport.append(_("Mail server: {state}", state=_tls_state(get_setting("smtp_security") != "none",
+                                                                    get_bool("smtp_verify_cert"))))
     if ldap_enabled():
-        transport.append(_("Active Directory: {state}", state=_("encrypted (TLS)") if _ldap_encrypted()
-                           else _("not encrypted")))
+        transport.append(_("Active Directory: {state}", state=_tls_state(_ldap_encrypted(), get_bool("ldap_verify_cert"))))
     out = [
         (_("Access rights"), _("Three roles (staff member, manager, administrator); managers are limited to general "
                                "items and those of their groups unless they are given the entire inventory.")),
@@ -307,12 +389,13 @@ def measures(https: bool) -> list[tuple[str, str]]:
                                             "AD service account and the mail server are encrypted; the key is kept "
                                             "outside the database. The other data and the backups are not encrypted by "
                                             "the program.")),
-        (_("Traceability"), _("Every access to confidential details is logged with person and time; loans show who issued "
-                              "and who took back.")),
+        (_("Traceability"), _("Every access to confidential details is logged with person and time; for every loan it is "
+                              "stored who issued the item and who took it back.")),
     ]
-    if backup.supported():
-        out.append((_("Availability"), _("Daily automatic backup with check, restore in the program.")
-                    if get_bool("backup_enabled") else _("Backups by hand; the daily automatic backup is switched off.")))
+    out.append((_("Availability"), _("The program does not back up this type of database itself.")
+                if not backup.supported() else _("Daily automatic backup with check; restored by the administration on "
+                                                 "the server.") if get_bool("backup_enabled") else
+                _("Backups by hand; the daily automatic backup is switched off.")))
     out.append((_("Data minimisation"), _("Automatic deletion after the retention period; only technically necessary "
                                           "cookies.") if get_int("retention_months", 12) > 0 else
                 _("Only technically necessary cookies; the automatic deletion is switched off.")))
@@ -321,9 +404,10 @@ def measures(https: bool) -> list[tuple[str, str]]:
 
 def rights() -> list[str]:
     out = [_("Access: staff members see their own details under “My profile” and their loans under “My items”; "
-             "administrators can provide the rest."),
+             "the administration can provide the rest."),
            _("Rectification and erasure: by an administrator in the user management. An account can be deleted as soon "
-             "as nothing is issued to it any more.")]
+             "as nothing is issued to it any more."),
+           _("Restriction, data portability and objection (Art. 18, 20 and 21 GDPR): on request to the controller.")]
     url = get_setting("privacy_url")
     out.append(_("Information for the persons concerned (Art. 13 GDPR): privacy policy at {url}, linked on the sign-in page.",
                  url=url) if url else
@@ -346,6 +430,10 @@ def open_points(https: bool) -> list[OpenPoint]:
     current = values()
     out = [OpenPoint(_("“{field}” is still empty.", field=f.label), anchor=f.key.replace("_", "-"))
            for f in FIELDS if f.required and not current[f.key]]
+    if unconfirmed(current):
+        out.append(OpenPoint(_("The suggestions for {fields} have not been confirmed yet; the print says so.",
+                               fields=", ".join(str(f.label) for f in FIELDS if f.key in unconfirmed(current))),
+                             anchor="record-checked"))
     if get_int("retention_months", 12) <= 0:
         out.append(OpenPoint(_("Completed loans are never deleted. A period (e.g. 12 months) is recommended."),
                              "admin.settings", "datenschutz"))
@@ -356,19 +444,28 @@ def open_points(https: bool) -> list[OpenPoint]:
                                "address, open the page there.")))
     if mail_active() and get_setting("smtp_security") == "none":
         out.append(OpenPoint(_("The connection to the mail server is not encrypted."), "admin.email"))
+    elif mail_active() and not get_bool("smtp_verify_cert"):
+        out.append(OpenPoint(_("The certificate of the mail server is not checked."), "admin.email"))
     if ldap_enabled() and not _ldap_encrypted():
         out.append(OpenPoint(_("The connection to Active Directory is not encrypted."), "admin.ldap"))
+    elif ldap_enabled() and not get_bool("ldap_verify_cert"):
+        out.append(OpenPoint(_("The certificate of the Active Directory server is not checked."), "admin.ldap"))
     if (get_setting("mfa_policy") or "optional") == "optional":
         out.append(OpenPoint(_("Two-factor authentication is not mandatory for anyone, not even for administrators."),
                              "admin.settings", "sicherheit"))
-    if backup.supported() and not get_bool("backup_enabled"):
+    if not backup.supported():
+        out.append(OpenPoint(_("The program does not back up this type of database itself – describe the backup under “{field}”.",
+                               field=_("Own technical and organizational measures")), anchor="record-measures"))
+    elif not get_bool("backup_enabled"):
         out.append(OpenPoint(_("The daily automatic backup is switched off."), "admin.backups"))
     return out
 
 
 def context(https: bool) -> dict[str, Any]:
     """Everything the form page and the print page show."""
-    return {"fields": {f.key: f for f in FIELDS}, "values": values(), "first": not saved(), "updated_at": updated_at(),
+    current = values()
+    return {"fields": {f.key: f for f in FIELDS}, "values": current, "unconfirmed": unconfirmed(current),
+            "checked": get_bool("record_checked"), "updated_at": updated_at(),
             "data_rows": data_rows(), "subjects": subjects(), "recipients": recipients(), "transfers": transfers(),
             "measures": measures(https), "rights": rights(), "long": LONG, "short": SHORT}
 

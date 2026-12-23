@@ -92,19 +92,45 @@ class FormTests(Base):
         for f in record.FIELDS:
             self.assertIn(f">Text {f.key}</p>", page, f.key)
 
-    def test_suggestions_until_the_first_save(self):
+    def test_suggestions_are_marked_until_confirmed(self):
         c = self.client()
         self.assertEqual(c.get(FORM).get_data(as_text=True).count("Vorschlag – bitte prüfen"), 3)
         page = c.get(PRINT).get_data(as_text=True)
-        self.assertEqual(page.count("noch nicht bestätigt"), 3)
+        self.assertEqual(page.count("Vorschlag des Programms"), 3)
         self.assertIn("Art. 6 Abs. 1 lit. b DSGVO", page)
-        # what is saved applies – also an empty field (a blank line in the print, not the suggestion again)
-        c.post(FORM, data=self.form(record_purposes="Nur Laptops"))
-        html, page = c.get(FORM).get_data(as_text=True), c.get(PRINT).get_data(as_text=True)
-        self.assertNotIn("Vorschlag – bitte prüfen", html)
-        self.assertNotIn("noch nicht bestätigt", page)
+        # saving something else does not confirm them; a changed text is no longer a suggestion
+        suggestions = {f.key: self.suggestion(f) for f in record.FIELDS if f.suggestion}
+        data = self.form(**{**suggestions, "record_purposes": "Nur Laptops", "record_checked_shown": "1"})
+        c.post(FORM, data=data)
+        page = c.get(PRINT).get_data(as_text=True)
+        self.assertEqual(page.count("Vorschlag des Programms"), 2)
         self.assertIn("Nur Laptops", page)
-        self.assertNotIn("Art. 6 Abs. 1 lit. b DSGVO", page)
+        self.assertIn("Vorschläge für Rechtsgrundlage, Datenschutz-Folgenabschätzung", c.get(FORM).get_data(as_text=True))
+        # an unchanged suggestion follows the language of the page
+        user = User.query.filter_by(username="anna").one()
+        user.language = "en"
+        db.session.commit()
+        page = c.get(PRINT).get_data(as_text=True)
+        self.assertIn("Art. 6(1)(b) GDPR", page)
+        self.assertEqual(page.count("Suggestion by the program"), 2)
+        user.language = "de"
+        db.session.commit()
+        c.post(FORM, data={**data, "record_checked": "1"})
+        self.assertNotIn("Vorschlag des Programms", c.get(PRINT).get_data(as_text=True))
+        self.assertNotIn("Vorschlag – bitte prüfen", c.get(FORM).get_data(as_text=True))
+        c.post(FORM, data=data)                                  # tick removed again
+        self.assertEqual(get_setting("record_checked"), "0")
+
+    def suggestion(self, field):
+        with i18n.force_locale("de"):
+            return field.suggestion()
+
+    def test_saved_empty_field_stays_empty_and_missing_fields_are_kept(self):
+        c = self.client()
+        c.post(FORM, data=self.form(record_dpo="Frau Beispiel"))
+        self.assertNotIn("Art. 6 Abs. 1 lit. b DSGVO", c.get(PRINT).get_data(as_text=True))   # a blank line
+        c.post(FORM, data={"record_number": "7"})
+        self.assertEqual((get_setting("record_dpo"), get_setting("record_number")), ("Frau Beispiel", "7"))
 
     def test_line_breaks_length_and_escaping(self):
         c = self.client()
@@ -144,7 +170,10 @@ class FormTests(Base):
             record.save(self.form(**{f.key: "x" for f in record.FIELDS}))
             set_setting("privacy_url", "https://example.org/p")
             set_setting("mfa_policy", "admins")
-            self.assertEqual(record.open_points(True), [])
+            with mock.patch("assetlotse.backup.supported", return_value=False):
+                self.assertEqual([p.anchor for p in record.open_points(True)], ["record-measures"])   # who backs up?
+            with mock.patch("assetlotse.backup.supported", return_value=True):
+                self.assertEqual(record.open_points(True), [])
             set_setting("retention_months", "0")
             self.everything_on()
             set_setting("smtp_security", "none")
@@ -172,14 +201,38 @@ class LiveDetailsTests(Base):
             described = {t for r in record.data_rows() for t in r.tables}
         self.assertEqual(described | {"groups", "locations", "settings"}, set(db.metadata.tables))
 
+    # Personal text columns (diagnose.COLUMNS) covered by the wording of data_rows(). A new one makes the test below
+    # fail: describe it there first, then add it here.
+    DESCRIBED = {
+        "users": {"username", "display_name", "email", "pending_email", "ldap_dn", "ldap_guid", "password_hash",
+                  "totp_secret", "recovery_codes"},
+        "directory_people": {"username", "username_key", "display_name", "email"},
+        "groups": {"name", "description", "ldap_dn"}, "locations": {"name", "note"},
+        "login_attempts": {"key", "username"},
+        "assets": {"name", "category", "manufacturer", "model", "serial_number", "inventory_no", "inventory_key",
+                   "serial_key", "description", "location", "image_file", "secret"},
+        "webauthn_credentials": {"name", "rp_id", "credential_id", "credential_data"}, "loans": {"note"},
+        "secret_access": {"asset_label", "user_label"}, "mail_log": {"to_addr", "subject", "error"},
+        "user_sessions": {"token_hash"},
+    }
+
+    def test_every_personal_column_was_considered(self):
+        from assetlotse.diagnose import COLUMNS
+        now = {}
+        for name, kind in COLUMNS.items():
+            if kind not in ("plain", "setting"):
+                now.setdefault(name.split(".")[0], set()).add(name.split(".")[1])
+        self.assertEqual(now, self.DESCRIBED)
+
     def test_only_what_is_switched_on(self):
         text = self.texts()
-        for word in ("Active Directory", "Mailserver mail", "Selbstregistrierung", "registrieren"):
+        for word in ("Active Directory", "Mailserver mail", "Selbstregistrierung", "registrieren", "in einem Drittland"):
             self.assertNotIn(word, text)
         self.everything_on()
         text = self.texts()
         for word in ("Personen aus dem Active Directory", "Mailserver mail.example.org", "Selbstregistrierung",
-                     "Active-Directory-Server ldaps://dc1.example.org", "Active Directory: verschlüsselt"):
+                     "Active-Directory-Server ldaps://dc1.example.org", "Active Directory: verschlüsselt (TLS).",
+                     "und der Personen aus dem Active Directory", "in einem Drittland betrieben"):
             self.assertIn(word, text)
 
     def test_settings_show_up(self):
@@ -193,22 +246,57 @@ class LiveDetailsTests(Base):
             set_setting(key, value)
         text = self.texts(https=False)
         self.assertIn("Derzeit unbegrenzt", text)
-        self.assertIn("Pflicht für Verwalter und Administratoren beim Zugriff von außen; im internen Netz wird er "
-                      "nicht abgefragt.", text)
-        self.assertIn("Ohne Aktivität: für Administratoren nach 0,5 Stunden.", text)
+        self.assertIn("Pflicht für Verwalter und Administratoren beim Zugriff von außen; im internen Netz wird der "
+                      "zweite Faktor nicht abgefragt.", text)
+        self.assertIn("Ohne Aktivität: für Administratoren nach 0,5 Stunden; sonst abgeschaltet.", text)
         self.assertNotIn("GitHub", text)
         self.assertIn("nicht an wen", text)
-        self.assertIn("nicht verschlüsselt (HTTP)", text)
+        self.assertIn("unverschlüsselt aufgerufen (HTTP)", text)
         self.assertIn("https://example.org/p", text)
         set_setting("session_idle_hours_admin", "")
-        self.assertIn("eine Anmeldung, die 14 Tage nicht genutzt wird, verfällt", self.texts())
+        self.assertIn("Eine Anmeldung, die 14 Tage nicht genutzt wird, verfällt", self.texts())
 
     def test_backup_periods(self):
         with mock.patch("assetlotse.backup.supported", return_value=True):
             set_setting("backup_keep", "7")
             self.assertIn("Tägliche Sicherungen bleiben etwa 7 Tage", self.texts())
             set_setting("backup_enabled", "0")
-            self.assertIn("Die neuesten 7 Sicherungen von Hand", self.texts())
+            self.assertIn("bleiben die neuesten 7 von Hand", self.texts())
+        with mock.patch("assetlotse.backup.supported", return_value=False):      # MySQL, PostgreSQL
+            self.assertIn("Diese Art von Datenbank sichert das Programm nicht selbst", self.texts())
+
+    def test_only_effective_sign_out_limits(self):
+        for everyone, admin, outside, expected in (
+                ("12", "24", "", "Ohne Aktivität: für alle nach 12 Stunden."),            # the shorter one applies
+                ("12", "1", "4", "für alle nach 12 Stunden, für Administratoren nach 1 Stunde, beim Zugriff von außen nach 4"),
+                ("0", "", "2", "beim Zugriff von außen nach 2 Stunden; sonst abgeschaltet."),
+                ("abc", "inf", "nan", "Automatische Abmeldung: Abgeschaltet.")):          # damaged settings: no crash
+            set_setting("session_idle_hours", everyone)
+            set_setting("session_idle_hours_admin", admin)
+            set_setting("session_idle_hours_external", outside)
+            self.assertIn(expected, self.texts(), (everyone, admin, outside))
+
+    def test_encryption_is_not_overstated(self):
+        self.everything_on()
+        set_setting("ldap_server", "ldaps://dc1.example.org, dc2.example.org")       # the second one in plain text
+        self.assertIn("Active Directory: nicht verschlüsselt", self.texts())
+        set_setting("ldap_security", "ldaps")
+        set_setting("ldap_verify_cert", "0")
+        set_setting("smtp_verify_cert", "0")
+        self.assertIn("Active Directory: verschlüsselt (TLS), das Zertifikat wird aber nicht geprüft", self.texts())
+        self.assertIn("Mailserver: verschlüsselt (TLS), das Zertifikat wird aber nicht geprüft", self.texts())
+        with self.app.test_request_context():
+            self.assertLessEqual({"admin.email", "admin.ldap"}, {p.endpoint for p in record.open_points(True)})
+
+    def test_voluntary_second_factor_not_requested_internally(self):
+        set_setting("mfa_internal", "skip")
+        self.assertIn("Für alle freiwillig; im internen Netz wird sie auch bei Personen", self.texts())
+
+    def test_directory_data_of_accounts_after_ad_was_switched_off(self):
+        self.assertNotIn("Verzeichnispfad", self.texts())
+        db.session.add(User(username="ad", role="reader", auth_source="ldap", ldap_dn="CN=x"))
+        db.session.commit()
+        self.assertIn("Verzeichnispfad", self.texts())
 
     def test_no_secrets_and_no_people_in_the_document(self):
         self.everything_on()

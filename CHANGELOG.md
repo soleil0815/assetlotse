@@ -12,7 +12,7 @@ The current version is shown at the bottom left of the sidebar after signing in.
     each time the page is opened; only features that are switched on are listed.
   - The organization adds what only it knows: controller, data protection officer, operation of the server and
     processors, own measures, staff council … Purposes, legal basis and the preliminary assessment of a data protection
-    impact assessment start with a suggestion, which is marked as such (also in the print) until the form is saved.
+    impact assessment start with a suggestion, which is marked as such (also in the print) until someone confirms it.
   - Empty fields become blank lines to fill in by hand. A list above the form names what is still missing or worth a
     look (no HTTPS, no retention period, unencrypted mail server …); it is not printed.
 - The details are stored as settings `record_*`; the diagnostic package only shows whether they are set. A test makes

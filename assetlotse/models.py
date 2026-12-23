@@ -558,6 +558,7 @@ DEFAULT_SETTINGS = {
     "record_dpia": "",
     "record_council": "",
     "record_notes": "",
+    "record_checked": "0",
     "record_updated_at": "",
     # Appearance
     "brand_logo": "",

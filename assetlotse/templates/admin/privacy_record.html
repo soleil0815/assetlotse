@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 {% from "_macros.html" import icon %}
 {% block title %}{{ _("Record of processing activities") }}{% endblock %}
-{# One field of the form: label, text field and hint; suggestions of the program are marked until the first save #}
+{# One field of the form: label, text field and hint; unchanged suggestions of the program are marked until they are confirmed #}
 {% macro field(key, span="span-6") %}{% set f = fields[key] %}
 <div class="field {{ span }}"><label for="{{ key|replace('_', '-') }}">{{ f.label }}
-    {% if first and f.suggestion %}<span class="badge accent">{{ _("Suggestion – please check") }}</span>{% endif %}</label>
+    {% if key in unconfirmed %}<span class="badge accent">{{ _("Suggestion – please check") }}</span>{% endif %}</label>
   {% if f.long %}<textarea id="{{ key|replace('_', '-') }}" name="{{ key }}" rows="{{ 8 if f.suggestion else 3 }}" maxlength="{{ long }}" class="record-text">{{ values[key] }}</textarea>
   {% else %}<input id="{{ key|replace('_', '-') }}" type="text" name="{{ key }}" maxlength="{{ short }}" value="{{ values[key] }}">{% endif %}
   {% if f.hint %}<div class="hint">{{ f.hint }}</div>{% endif %}</div>
@@ -47,6 +47,9 @@
         {{ field("record_legal_basis") }}
         {{ field("record_dpia") }}
       </div>
+      <input type="hidden" name="record_checked_shown" value="1">
+      <label class="check"><input type="checkbox" id="record-checked" name="record_checked" value="1" {{ 'checked' if checked }}>
+        <span>{{ _("Suggestions checked") }}<small class="muted">{{ _("Until you tick this, unchanged suggestions are marked in the print.") }}</small></span></label>
     </section>
     <section class="card card-pad">
       <h2 class="u-mb-14">{{ icon("server") }} {{ _("Operation and protection") }}</h2>

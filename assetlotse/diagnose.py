@@ -53,6 +53,7 @@ SETTINGS_SHOW = {
     "registration_notify_admins", "registration_group_id", "brand_bg_dim", "brand_logo_plate", "brand_accent",
     "brand_brass", "brand_side", "login_show_shelf", "setup_completed", "app_version", "update_check",
     "update_latest", "update_checked_at", "update_dismissed", "update_check_last_run", "record_updated_at",
+    "record_checked",
 }
 # Settings: value through the anonymizer (structure stays visible: scheme, port, IP class, error text)
 SETTINGS_ANON = {
